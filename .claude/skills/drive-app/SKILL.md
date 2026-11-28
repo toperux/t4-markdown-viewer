@@ -13,6 +13,9 @@ follow `linux.md` in this folder instead for steps 1, 2, 4 and 5, and on macOS
 scrolling, `#content`, `state.themes`, timing a render, one call at a time)
 apply to all three.
 
+Sections: 1. Before launching · 2. Launch · 3. Drive · 4. Native dialogs ·
+5. Clean up · Other gotchas (from there to the end of the file).
+
 Scripts in `.claude/skills/drive-app/scripts/` (run from the repo root):
 
 - `cdp.mjs` — `node cdp.mjs <port> eval "<js>"` | `click "<css selector>"` |
@@ -171,10 +174,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/drive-app/scr
 
 1. Close it gracefully where you can: `appWindow.close()` through `cdp.mjs
    eval` in each window, or the window's ×. Otherwise `taskkill //PID <pid>`.
-   The double slash matters: MSYS mangles `/PID` into a path. A debug app once
-   ignored the plain kill (three later tries didn't reproduce it); `//F` works,
-   but every forced kill counts as a crash in WebView2's crash streak (see
-   *Other gotchas*).
+   The double slash matters: MSYS mangles `/PID` into a path. If the process
+   is still there after the plain kill, add `//F`; every forced kill counts
+   as a crash in WebView2's crash streak (see *Other gotchas*).
 2. Only after the process is gone, since it may write on exit: diff the live
    `config.json` against the backup, and if the debug app changed it, copy
    back only that change, not the whole backup. Re-read the file to confirm.
@@ -287,8 +289,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/drive-app/scr
   wait and read in one script that holds the socket. A `change` event fires
   only on a real transition, so on a dark host step through `light,dark`.
 - **Instrumentation piles up.** Listeners or wrappers installed by one `eval`
-  stay for every later one; installing them again double-counts. Reload
-  (`location.reload()`) and set up once when a probe needs a clean slate.
+  stay for every later one; installing them again double-counts. A reload
+  (`location.reload()`) clears them, though it brings the window's tabs back
+  (see *A reload comes back…* above). Set up once after it.
 - **JSON documents** (`json.rs`): `button.fold` toggles `aria-expanded`, its
   body is `nextElementSibling.nextElementSibling`; `button.more[data-range]`
   fetches a chunk. Scroll the button into view before `click` — it sits at

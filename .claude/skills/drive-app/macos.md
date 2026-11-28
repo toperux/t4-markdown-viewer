@@ -1,5 +1,8 @@
 # Driving the app on macOS
 
+Contents: Prerequisites · Scripts · 1. Before launching · 2. Launch ·
+3. Drive · 4. Native dialogs · 5. Clean up · Gotchas.
+
 WKWebView has no WebDriver of its own (`safaridriver` drives Safari only, and
 `tauri-driver` doesn't build for macOS), so on macOS the WebDriver server lives
 **inside the app**: `tauri-plugin-webdriver`, compiled in only with the

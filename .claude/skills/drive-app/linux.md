@@ -1,5 +1,9 @@
 # Driving the app on Linux
 
+Contents: Prerequisites · Scripts · 1. Before launching · 2. Launch ·
+3. Drive · 4. Native dialogs · 5. Clean up · On the live Wayland desktop ·
+The OS light/dark switch · Gotchas.
+
 WebKitGTK has no CDP, so on Linux the page is driven over WebDriver:
 `tauri-driver` launches the debug build through `WebKitWebDriver`, and
 `scripts/wd.mjs` talks to it. The app runs on a headless Xvfb display by
