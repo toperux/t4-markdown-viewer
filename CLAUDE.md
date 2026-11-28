@@ -2,7 +2,8 @@
 
 ## Workflow for every change
 
-Follow these steps in order. Don't skip a step, and don't merge two steps into one.
+Follow these steps in order. Don't skip a step, and don't merge two steps into one. The owner may waive steps 2
+and 3 for a named change. Never assume the waiver.
 
 1. **Prompt.** The owner says what needs to happen or be implemented.
 2. **Plan.** Write a plan in `docs/plans/<name>.md` for the owner to review and refine.
