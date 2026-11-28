@@ -29,9 +29,9 @@ and 3 for a named change. Never assume the waiver.
    PR.
    - Rehearse the squash in a throwaway worktree first, and check that the final tree is identical before moving
      the branch.
-   - **Ask explicitly before every push, PR, tag and release, and before deleting a branch, tag or release, local
-     or remote.** Never do any of them on your own. A go on the task is not a go to push; each needs the owner's
-     go-ahead at that moment.
+   - **Ask explicitly before every push, PR (opening or merging one), tag and release, before approving a
+     deployment, and before deleting a branch, tag or release, local or remote.** Never do any of them on your
+     own. A go on the task is not a go to push; each needs the owner's go-ahead at that moment.
 
 ## Commit messages
 
@@ -62,7 +62,8 @@ When one option is clearly right and the others are clearly worse, go with it an
 report for that step or review pass. If unsure whether it's obvious, ask.
 
 These stay with the owner however obvious they look: skipped findings, accepted limits and deferrals (step 6
-triage), and every push, PR, tag and release, and every delete of a branch, tag or release (step 7).
+triage), and every push, PR (opened or merged), tag, release and deployment approval, and every delete of a
+branch, tag or release (step 7).
 
 Explain each decision so it can be made without digging, even by someone who has been away from the work:
 
