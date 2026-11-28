@@ -232,6 +232,23 @@ The next two came out of the session-restore walks (`archive/plans/session-resto
   memory. Reopen at the next Windows walk: add the stamp with that run's Windows, WebView2 and
   app versions.
 
+- [ ] **drive-app: that a reload clears page instrumentation is unmeasured** (added 2026-11-28,
+  the prompt audit's walk). `.claude/skills/drive-app/SKILL.md`, under *Instrumentation piles
+  up*, says `location.reload()` clears the listeners and wrappers earlier `eval`s installed, and
+  brings the window's tabs back. The tabs half is the skill's own measured note. The clearing
+  half is reasoned from how a page reload works; it was not run in the app. Reopen at the next
+  Windows walk: install a listener, reload, and check it is gone.
+
+- [ ] **`drive-app/SKILL.md` is close to the size that survives a compaction** (added
+  2026-11-28, the prompt audit's walk). The file is 19,843 characters. After a compaction Claude
+  Code re-attaches about the first 5,000 tokens of an invoked skill, about 20,000 characters (the
+  owner's check of the Claude Code skills docs, 2026-11-28). The file's token count is not
+  measured, and text this dense with code can hold more tokens than that estimate allows. The
+  rules that must survive (the VM rule, the settings backups, the `sendkeys.ps1` and NSIS rules)
+  end within its first 14,500 characters; a cut would drop the last page-level gotchas. Reopen
+  at the next edit that adds text to the file: count its tokens, or move *Other gotchas* into a
+  reference file with a contents list.
+
 ## Accepted limits
 
 Not bugs to fix; here so nobody rediscovers them. The three the 2026-09-12 review parked were
