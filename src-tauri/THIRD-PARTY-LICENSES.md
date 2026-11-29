@@ -75,16 +75,16 @@ endorsed by those projects.
 
 ## Rust dependencies
 
-349 crates reach the Windows release build. Audited against
+312 crates reach the Windows release build. Audited against
 `cargo metadata --filter-platform x86_64-pc-windows-msvc`, dev-dependencies
 excluded. Every crate declares an SPDX license; none relies on a bare
 `license-file`.
 
 | License | Crates | Obligation |
 | --- | --- | --- |
-| `MIT OR Apache-2.0` (incl. legacy `MIT/Apache-2.0` spellings, and a third option: `Zlib`, `ISC`, `0BSD`) | 227 | attribution |
-| `MIT` | 70 | attribution |
-| `Unicode-3.0` (incl. `(MIT OR Apache-2.0) AND Unicode-3.0` and `… AND Unicode-DFS-2016`) | 21 | attribution |
+| `MIT OR Apache-2.0` (incl. legacy `MIT/Apache-2.0` spellings, and a third option: `Zlib`, `ISC`, `0BSD`) | 195 | attribution |
+| `MIT` | 67 | attribution |
+| `Unicode-3.0` (incl. `(MIT OR Apache-2.0) AND Unicode-3.0` and `… AND Unicode-DFS-2016`) | 20 | attribution |
 | `Unlicense OR MIT` | 10 | none |
 | `MPL-2.0` | 5 | see below |
 | `BSD-3-Clause` (incl. `… AND MIT`, `BSD-3-Clause/MIT`) | 5 | attribution, no-endorsement |
@@ -92,7 +92,6 @@ excluded. Every crate declares an SPDX license; none relies on a bare
 | `ISC` | 2 — `rustls-webpki`, `untrusted` | attribution |
 | `CC0-1.0` (incl. `… OR MIT-0 OR Apache-2.0`) | 2 — `notify`, `dunce` | none (public-domain dedication) |
 | `Zlib` | 1 — `foldhash` | attribution |
-| `MITNFA` | 1 — `fmt2io` | MIT plus no-false-attribution |
 | `Apache-2.0` only | 2 — `tao`, `sync_wrapper` | preserve `NOTICE`, patent grant |
 | `Apache-2.0 AND ISC` | 1 — `ring` | preserve `NOTICE`, patent grant, attribution |
 | `Apache-2.0 AND MIT` | 1 — `dpi` | preserve `NOTICE`, patent grant, attribution |
@@ -127,6 +126,12 @@ cargo metadata --format-version 1 --locked --filter-platform x86_64-pc-windows-m
 Walk `resolve.nodes` from `resolve.root`, following each dependency whose
 `dep_kinds` includes a kind other than `dev`, and group the crates reached by
 their `license` field.
+
+A `license` string goes to the first row it fits, in this order: one naming
+`Unicode-3.0` or `Unicode-DFS-2016`; one starting with `CC0-1.0`; one naming
+`BSD-3-Clause`; any other string with `AND`, which is its own row; one
+offering `Unlicense`; one offering both `MIT` and `Apache-2.0`, whatever the
+spelling or third choice. Any other string is its own row. `/` reads as `OR`.
 
 ## Linux AppImage
 

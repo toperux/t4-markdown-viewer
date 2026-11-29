@@ -14,7 +14,9 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = ["protocol-asset"] }
 tauri-plugin-dialog = "2"
 tauri-plugin-single-instance = "2"
-comrak = "1.2"
+# The parser only. comrak's defaults add its command line tool and a syntax
+# highlighter, and the app calls neither.
+comrak = { version = "1.2", default-features = false }
 notify = "8"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
