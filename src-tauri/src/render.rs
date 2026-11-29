@@ -1,5 +1,5 @@
 use comrak::adapters::{HeadingAdapter, HeadingMeta};
-use comrak::nodes::{AstNode, NodeValue, Sourcepos};
+use comrak::nodes::{AstNode, NodeValue};
 use comrak::options::Plugins;
 use comrak::{format_html_with_plugins, parse_document, Anchorizer, Arena, Options};
 use std::collections::{HashMap, HashSet};
@@ -87,7 +87,7 @@ fn table_cost(md: &str) -> usize {
         if body.contains('-')
             && body
                 .bytes()
-                .all(|b| matches!(b, b'|' | b'-' | b':' | b' ' | b'\t' | b'\x0b' | b'\x0c'))
+                .all(|b| matches!(b, b'|' | b'-' | b':' | b' ' | b'\t'))
         {
             width = width.max(cells);
         }
@@ -98,8 +98,8 @@ fn table_cost(md: &str) -> usize {
 
 /// The fewest cells a table row makes of `line`: one after each `|` but a
 /// leading one, and one more for anything after the last. Exact for a
-/// delimiter row. comrak's cell scanner takes the longest match, so a `|`
-/// straight after a `\` — `\\|` included — may be part of a cell and is not
+/// delimiter row. comrak's cell scanner takes a `\` together with whatever
+/// follows it, so a `|` straight after a `\` may be part of a cell and is not
 /// counted, which only undercounts cells.
 fn row_cells(line: &str) -> usize {
     let b = line.as_bytes();
@@ -107,11 +107,7 @@ fn row_cells(line: &str) -> usize {
         .filter(|&i| b[i] == b'|' && (i == 0 || b[i - 1] != b'\\'))
         .count();
     let lead = usize::from(line.starts_with('|'));
-    let tail = usize::from(
-        !line
-            .trim_end_matches([' ', '\t', '\x0b', '\x0c'])
-            .ends_with('|'),
-    );
+    let tail = usize::from(!line.trim_end_matches([' ', '\t']).ends_with('|'));
     (pipes + tail).saturating_sub(lead).max(1)
 }
 
@@ -143,15 +139,17 @@ struct Ids {
 }
 
 impl HeadingAdapter for HeadingIds {
-    fn enter(
-        &self,
-        out: &mut dyn fmt::Write,
-        heading: &HeadingMeta,
-        sourcepos: Option<Sourcepos>,
-    ) -> fmt::Result {
+    fn enter(&self, out: &mut dyn fmt::Write, heading: &HeadingMeta) -> fmt::Result {
         let ids = &mut *self.0.lock().unwrap();
-        // A fresh anchorizer has nothing to avoid, so this is the bare slug.
-        let slug = Anchorizer::new().anchorize(&heading.content);
+        // A fresh anchorizer has only the empty id to avoid, which comrak keeps
+        // for itself, so this is the bare slug unless there is nothing to make
+        // one of. That comes back as `-1` and then `-2`, where a heading that reads
+        // `-1` comes back as `-1` and then `-1-1`.
+        let mut fresh = Anchorizer::new();
+        let mut slug = fresh.anchorize(&heading.content);
+        if slug == "-1" && fresh.anchorize(&heading.content) == "-2" {
+            slug.clear();
+        }
         let mut n = ids.next.get(&slug).copied().unwrap_or(0);
         let id = loop {
             let id = if n == 0 {
@@ -159,7 +157,7 @@ impl HeadingAdapter for HeadingIds {
             } else {
                 format!("{slug}-{n}")
             };
-            if !ids.taken.contains(&id) {
+            if !id.is_empty() && !ids.taken.contains(&id) {
                 break id;
             }
             n += 1;
@@ -167,7 +165,7 @@ impl HeadingAdapter for HeadingIds {
         ids.next.insert(slug, n);
         ids.taken.insert(id.clone());
         write!(out, "<h{} id=\"{DOC_ID_PREFIX}{id}\"", heading.level)?;
-        if let Some(sp) = sourcepos.filter(|sp| sp.start.line > 0) {
+        if let Some(sp) = heading.sourcepos.filter(|sp| sp.start.line > 0) {
             write!(out, " data-sourcepos=\"{sp}\"")?;
         }
         out.write_str(">")?;
@@ -408,8 +406,8 @@ pub fn toggle_task(md: &str, line: usize) -> Result<usize, String> {
         .ok_or_else(|| format!("Line {line} is not a task item"))?;
 
     // Columns are 1-based bytes; the symbol is one ASCII byte between the
-    // brackets. It must be the box comrak parsed: an item that opens with a
-    // link reference definition reports the definition's label instead.
+    // brackets. It must be the box comrak parsed, or the tick is refused
+    // rather than written over some other byte.
     let bytes = md.as_bytes();
     line_start(md, symbol.line)
         .map(|start| start + symbol.column - 1)
@@ -975,15 +973,15 @@ fn main() {}
         assert!(toggle_task("    - [ ] x\n", 1).is_err());
     }
 
-    /// comrak reports the box of an item that opens with a link reference
-    /// definition at the definition's label. The byte there must agree with
-    /// the box comrak parsed, and be followed by `]`, or the tick is refused.
+    /// An item that opens with a link reference definition has its box on the
+    /// line after it. comrak reports the box there, not at the definition's
+    /// label, so that is the byte the tick is written to.
     #[test]
-    fn toggle_task_refuses_a_reference_label_for_the_box() {
-        assert!(toggle_task("- [x]: /u\n  [ ] a\n", 1).is_err());
-        assert!(toggle_task("- [X]: /u\n  [ ] a\n", 1).is_err());
-        assert!(toggle_task("- [xy]: /u\n  [x] a\n", 1).is_err());
-        assert!(toggle_task("- [X] a\n", 1).is_ok());
+    fn toggle_task_finds_the_box_after_a_reference_definition() {
+        assert_eq!(toggle_task("- [x]: /u\n  [ ] a\n", 1), Ok(13));
+        assert_eq!(toggle_task("- [X]: /u\n  [ ] a\n", 1), Ok(13));
+        assert_eq!(toggle_task("- [xy]: /u\n  [x] a\n", 1), Ok(14));
+        assert_eq!(toggle_task("- [X] a\n", 1), Ok(3));
     }
 
     #[test]
@@ -1190,8 +1188,8 @@ fn main() {}
     }
 
     /// The estimate may overcharge, never undercharge: each of these tables
-    /// is padded by comrak, through a quote, a list, CRLF, a bare CR, escaped
-    /// pipes and the spacing characters only tables treat as space.
+    /// is padded by comrak, through a quote, a list, CRLF, a bare CR and
+    /// escaped pipes.
     #[test]
     fn table_cost_never_undercounts_padding() {
         for md in [
@@ -1200,7 +1198,7 @@ fn main() {}
             "|a|b|c|\r|-|-|-|\rx\r",
             "> |a|b|c|\n> |-|-|-|\n> x\n",
             "- i\n\n  |a|b|c|\n  |-|-|-|\n  x\n",
-            "a|b|c\n-\x0b|-|-\n\\|\\|x\n\\\\|\\\\|x\n",
+            "a|b|c\n-|-|-\n\\|\\|x\n\\\\|\\\\|x\n",
         ] {
             let arena = Arena::new();
             let root = parse_document(&arena, md, &options(md));
@@ -1208,9 +1206,12 @@ fn main() {}
                 .descendants()
                 .filter(|n| {
                     let d = n.data.borrow();
+                    // A padded cell starts past the end of its row.
                     matches!(d.value, NodeValue::TableCell)
                         && n.first_child().is_none()
-                        && d.sourcepos.start.column == d.sourcepos.end.column
+                        && n.parent().is_some_and(|row| {
+                            d.sourcepos.start.column > row.data.borrow().sourcepos.end.column
+                        })
                 })
                 .count();
             assert!(padded > 0, "{md:?} is not a padded table");
@@ -1225,12 +1226,18 @@ fn main() {}
     }
 
     /// Repeated headings get comrak's own ids — `a`, `a-1`, stepping past an
-    /// `a-2` the document wrote itself — in markup byte for byte comrak's, and
-    /// in linear time: 20,000 identical headings took 10 s.
+    /// `a-2` the document wrote itself, and `-1`, `-2` for headings with nothing
+    /// to make a slug of — in markup byte for byte comrak's, and in linear time:
+    /// 20,000 identical headings took 10 s.
     #[test]
     fn repeated_headings_get_comraks_ids_quickly() {
         let md = "# a\n# a-2\n# a\n## A\n# a\n\n# *Emph* & `code`\nSetext\nheading\n===\n";
         assert_eq!(render(md), comrak::markdown_to_html(md, &options(md)));
+        let empty = "#\n\n#\n\n# !\n\n# -1\n\n#\n\n# -2\n\n# -1\n";
+        assert_eq!(
+            render(empty),
+            comrak::markdown_to_html(empty, &options(empty))
+        );
         assert_eq!(
             render(KITCHEN_SINK),
             comrak::markdown_to_html(KITCHEN_SINK, &options(KITCHEN_SINK))
