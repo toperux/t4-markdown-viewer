@@ -249,6 +249,58 @@ The next two came out of the session-restore walks (`archive/plans/session-resto
   at the next edit that adds text to the file: count its tokens, or move *Other gotchas* into a
   reference file with a contents list.
 
+- [ ] **The description-list size guard may no longer be needed, and its comments describe the
+  old comrak** (added 2026-11-30, `archive/plans/comrak-1.2-and-tauri-patches.md`, triage).
+  `MAX_DETAILS` in `render.rs` was made to bound a reparse cost in comrak before 1.2. Measured on
+  1.2.0 with description lists forced on, in a debug build: 20,000 details in one list took 108
+  to 157 ms and 80,000 took 431 to 633 ms, four times the input for four times the time. So what
+  the guard was made for is gone. `details()` does not count a line holding only `:` or `~`,
+  which 1.2 now reads as a details line, so such lines pass the guard; that costs nothing
+  measured. The guard and its comments were left as they are. Three comments describe the old
+  comrak: the one above the two limits, and the doc comments of `details` and of the test
+  `a_description_list_past_the_limit_reads_as_text`. Apart from that, the comment above the
+  limits says "About a third of a second each at the limit", which matches neither version: the
+  table at the padding limit took about a sixth of a second in an optimised build, and 5,000
+  details 44 ms in a debug build. Also from the change review: the test
+  `table_cost_never_undercounts_padding` would not count a padded row that ends in trailing
+  whitespace; a weakness of the test, the guard itself was read not to undercount. When
+  reopened the choice is to remove the guard or keep it and correct the comments. Reopen when
+  the limits in `render.rs` are next touched, or at the next comrak bump.
+
+- [ ] **`comrak` comes with features the app does not use** (added 2026-11-30,
+  `archive/plans/comrak-1.2-and-tauri-patches.md`, triage). `src-tauri/Cargo.toml` takes
+  `comrak` with its default features (`cli`, `syntect-onig`, `bon`). `cli` is its command line
+  tool and brings in `clap`, `shell-words`, `xdg` and `fmt2io`, and turns on shortcodes
+  (`emojis`), `phoenix_heex`, attributes and, new in 1.2, grid tables, which is what brought
+  `unicode-width` into the lockfile with this bump (read from `comrak-1.2.0/Cargo.toml`). The
+  app calls none of it (reasoned: `render.rs` uses the parser, the HTML writer and the heading
+  adapter only). `default-features = false` is untried: whether it builds, and what it does to
+  the crate count and the size of the binary, are not measured. Reopen at the next comrak bump
+  or the next dependency clean-up.
+
+- [ ] **The licence list's counts are off** (added 2026-11-30,
+  `archive/plans/comrak-1.2-and-tauri-patches.md`, triage). `src-tauri/THIRD-PARTY-LICENSES.md`
+  says 349 crates reach the Windows release build. Counted the way its own "Regenerating"
+  section says, `main` had 339 before the comrak 1.2 bump and has 342 after it: four in under
+  `MIT OR Apache-2.0` (`unicode-width` 0.2.3, `hybrid-array` 0.4.15, `const-oid` 0.10.3, and
+  `windows-sys` 0.52.0 beside the 0.61 the build already has), one out under `MIT`
+  (`generic-array` 0.14.7). No licence the list does not already have came in (measured), so
+  what it asks of the app is unchanged. Which per-licence rows are off, and by how much, is not
+  checked: that is the re-audit. Reopen together with the `comrak` features entry above, which
+  takes crates out of the list (`fmt2io` is the only one under `MITNFA`), or before the next
+  release, whichever comes first.
+
+- [ ] **`notify` 9 is held back** (added 2026-11-30,
+  `archive/plans/comrak-1.2-and-tauri-patches.md`, triage). Dependabot offers `notify` 8.2.2 to
+  9.0.0 (pull request #29), a rewrite of every backend; it was left out of the comrak and tauri bump
+  and gets a plan of its own. Known: on macOS 9.0.0 refuses a watch once the process watches more
+  folders than its open-file limit divided by twelve, counted across every watcher (read:
+  `notify-9.0.0/src/fsevent.rs:981-987`, `:588-603`), and `watch.rs` ignores that error, so the
+  folder would go unwatched without a word. Compiled against 9.0.0, `watch.rs` builds and lints
+  clean on Windows as it is. Not measured: the limit inside the app on the owner's Mac, and how many
+  folders the app watches in ordinary use. Reopen when Dependabot's pull request for it is next
+  taken up; that measurement on the Mac is the first step.
+
 ## Accepted limits
 
 Not bugs to fix; here so nobody rediscovers them. The three the 2026-09-12 review parked were
@@ -587,7 +639,7 @@ as it is found.
   (added 2026-11-16, `archive/plans/appimage-child-environment.md`, triage). The
   `RunEvent::Exit` arm in `main.rs` does what Tauri would do next (`cleanup_before_exit`,
   start the image, exit),
-  with the host's environment. It copies six lines of Tauri 2.12.5 (`app.rs:1452-1454`,
+  with the host's environment. It copies six lines of Tauri 2.12.7 (`app.rs:1452-1454`,
   `process.rs:83-88`). One path does not reach it: if `request_exit` fails, Tauri restarts
   by itself with the AppImage's environment (`app.rs:623-627`), and the app does not come
   back on Ubuntu 26.04, as before the fix (read, not seen).
@@ -854,3 +906,12 @@ as it is found.
   once; under 1 ms after (measured; that it is the hit test and not the walk is reasoned
   from the later runs).
   *Accepted 2026-11-17. Same trigger as the entry above.*
+- [ ] **On macOS, the app may come back behind other windows after an update** (added 2026-11-30,
+  `archive/plans/comrak-1.2-and-tauri-patches.md`, triage). Since Tauri 2.12.7, `app.restart()`
+  on macOS starts the new copy with `open -n -g`; `-g` is new and means "not to the front". So
+  after an update is installed (`update.rs`) the relaunched app may open behind other windows
+  (reasoned from Tauri's source). Not run: it needs a published update, so no walk reaches it.
+  The restart runs in the copy being replaced, so the first update that can show it is one
+  installed by a release that carries this Tauri (reasoned).
+  *Accepted 2026-11-30. Reopen at the first update a Mac installs from a release that carries
+  Tauri 2.12.7: check whether the app comes to the front.*

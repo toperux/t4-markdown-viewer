@@ -1846,3 +1846,48 @@ tooling; listed so nobody rediscovers them.
   forward again a place can be older than the offset beside it. It is used only if the level
   also changed in between.
   *Kept 2026-11-17, owner's call, no trigger.*
+- [x] **A paragraph followed by a line holding only `:` or `~` is now a description list**
+  (added 2026-11-30, `archive/plans/comrak-1.2-and-tauri-patches.md`, triage). Since comrak 1.2
+  the paragraph becomes a term with empty details, where it was a plain paragraph; it needed a
+  space or tab after the mark before.
+  *Kept 2026-11-30, owner's call, no trigger.*
+- [x] **A task box needs a space, a tab or the line's end after its `]`** (added 2026-11-30,
+  `archive/plans/comrak-1.2-and-tauri-patches.md`, triage). Since comrak 1.2, `- [x]**b**`, and
+  a box followed at once by a code span, are list items with the brackets as text, where they
+  were checkboxes. GitHub's own rule is the same (from knowledge).
+  *Kept 2026-11-30, owner's call, no trigger.*
+- [x] **A reading place saved on a list item before the comrak bump may fail to restore once**
+  (added 2026-11-30, `archive/plans/comrak-1.2-and-tauri-patches.md`, triage). comrak 1.2
+  computes where lists and list items end differently, and `placeMark` in `app.js` keeps the
+  whole `data-sourcepos` value. Reasoned, not measured. The next save of the place is in the new
+  form. The repo's 87 Markdown files and the two test fixtures render byte for byte the same
+  under both versions once `data-sourcepos` values are taken out (measured).
+  *Kept 2026-11-30, owner's call, no trigger.*
+- [x] **The other comrak changes between 0.59.0 and 1.2.0 were read and not run** (added
+  2026-11-30, `archive/plans/comrak-1.2-and-tauri-patches.md`, triage). They were read from
+  comrak's changes by a sub-agent, not run in the app:
+  - autolinks: edge changes for hosts ending in `.` or `_` and for emails written with escapes;
+  - footnotes: a reference is one only if its label is defined, and a label defined twice keeps
+    one definition (seen by accident: a fixture repeated three times over, so that it defines
+    `[^1]` three times, renders its notes differently);
+  - runs of `~`: edge changes for mismatched runs;
+  - front matter: a change in where it ends;
+  - nesting: one limit of 100 for every container.
+
+  What was measured: the repo's 87 Markdown files and the two test fixtures render byte for
+  byte the same under both versions once `data-sourcepos` values are taken out.
+  *Kept 2026-11-30, owner's call, no trigger.*
+- [x] **The two worst cases the size limits allow render slower on comrak 1.2** (added
+  2026-11-30, `archive/plans/comrak-1.2-and-tauri-patches.md`, triage). Measured in a build
+  optimised as the release is, on Windows 11, three renders each: 4 MB of `*a* ` 1.11 to 1.13 s
+  before and 1.22 to 1.28 s after (8% to 15%); a table at the padding limit 154 to 160 ms before
+  and 184 to 190 ms after (15% to 23%). The footnote worst case is about 40% faster (1.17 to
+  1.23 s before, 0.70 to 0.73 s after) and ordinary text is the same. No limit was moved.
+  *Kept 2026-11-30, owner's call, no trigger.*
+- [x] **What the three walks of the comrak bump did not cover** (added 2026-11-30,
+  `archive/plans/comrak-1.2-and-tauri-patches.md`, triage). On macOS, console errors were not
+  read and which window was in front after the second opened was not checked. On Ubuntu the walk
+  ran under Xvfb, so how windows stack on a real GNOME desktop is not tested. On Windows the
+  console was read from about 1 s after load. All six steps passed on all three (Windows 11 Pro
+  10.0.26300, macOS 26.7.1, Ubuntu 26.04.1), and no console error was seen on Windows or Ubuntu.
+  *Kept 2026-11-30, owner's call, no trigger.*

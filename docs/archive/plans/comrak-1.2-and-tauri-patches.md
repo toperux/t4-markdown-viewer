@@ -1,5 +1,17 @@
 # comrak 1.2 and the tauri patches Plan
 
+> **Status (2026-11-30): done.** Planned and reviewed (eight passes); four rulings, all A. Built on
+> the owner's go as `10e64a8` and reviewed (one pass, no findings). CI passed on all three legs on
+> the walk branch (run 46245578945) and on `main` after the push (run 46285051786). Walked at
+> `10e64a8` on Windows 11 Pro 10.0.26300 (WebView2 158), macOS 26.7.1 (WebKit 21624.5.1.11.3) and
+> Ubuntu 26.04.1 (WebKitGTK 2.52.6, under Xvfb): S1 to S6 passed on each, and `upper.SVG` loads at
+> 560 px on all three. Two departures from Task 3: there is no link icon on a heading to click (its
+> link is empty and unstyled by design), so in S1 a scripted click on the heading's `a.anchor` stood
+> in; and "start from zoom 100" was in the brief to the peers, not in S6. Triaged on 2026-11-29 and
+> 2026-11-30: nothing to fix; four items deferred and one limit accepted with a trigger
+> (`open-items.md`), six limits accepted with none (`closed-items.md`). Dependabot closed pull
+> request #28 by itself within three minutes of the push and opened #29 for `notify` alone.
+
 **Goal:** land three of the four bumps in Dependabot's pull request #28 on `main`, with the
 changes they need in `render.rs`:
 
