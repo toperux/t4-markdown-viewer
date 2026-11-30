@@ -51,13 +51,22 @@ v1.3.0 shipping an installer named 1.2.0, which the updater then refuses.
      Merge with `gh pr merge <n> --rebase`, which keeps Dependabot's `ci:` or
      `chore:` subject (`.github/dependabot.yml`), so the bump stays off the
      release page. A bump that needs changes of its own is redone locally
-     instead, as a `chore:` or `ci:` commit naming the PR. A PR that changes
-     the shipped runtime (any Cargo crate) also gets the owner's ruling on
-     whether it needs a walk before it ships. A change that adds or drops a
-     crate (a `name =` line added to or gone from `Cargo.lock`), merged or
-     redone locally, recounts the Rust table in
-     `src-tauri/THIRD-PARTY-LICENSES.md` as its "Regenerating" section says:
-     nothing else compares that table with the lockfile.
+     instead, as a `chore:` or `ci:` commit naming the PR. For a Cargo bump
+     redone locally, edit `src-tauri/Cargo.toml` and run
+     `cargo update -p <crate> --precise <version>` in `src-tauri` of a
+     worktree outside the repo folder, then copy `Cargo.toml` and
+     `Cargo.lock` into the checkout together: an editor's Rust tooling
+     resolves a changed `Cargo.toml` by itself within seconds, and its
+     lockfile, though valid, can differ from the one that was reviewed. Then
+     check that `git hash-object src-tauri/Cargo.lock` prints the id of the
+     PR's own lockfile (`git fetch origin pull/<n>/head`, then
+     `git rev-parse FETCH_HEAD:src-tauri/Cargo.lock`), or account for every
+     line that differs. A PR that changes the shipped runtime (any Cargo
+     crate) also gets the owner's ruling on whether it needs a walk before
+     it ships. A change that adds or drops a crate (a `name =` line added to
+     or gone from `Cargo.lock`), merged or redone locally, recounts the Rust
+     table in `src-tauri/THIRD-PARTY-LICENSES.md` as its "Regenerating"
+     section says: nothing else compares that table with the lockfile.
    - **highlight.js and mermaid.** `src/vendor/highlight.min.js` and
      `src/vendor/mermaid.min.js` are vendored, so Dependabot never offers a
      new release. Check for one; a bump swaps the file and its version line in
