@@ -1,5 +1,30 @@
 # notify 9 Plan
 
+> **Status (2026-11-30): done.** Planned and reviewed (five passes, the last with no findings);
+> rulings 1 to 3 all A, and ruling 4 A after the walks. Built on the owner's go as `a60bbc3` and
+> `7a5331f`, and reviewed (one pass, no findings). **One departure from Task 1:** the editor's Rust
+> tooling rewrote `Cargo.lock` as soon as `Cargo.toml` changed (`14 7`, not the rehearsed lockfile),
+> so on the owner's ruling both lockfiles were written in a worktree outside the repo folder and
+> copied in together with their `Cargo.toml`. The ids then matched the rehearsal (`2af57dc8…` and
+> `8bc77976…`) and the recount gave 312. CI passed on the walk branch at `7a5331f` (run
+> 46369078055), the first compile of the macOS code. The Windows VM and the Ubuntu VM passed S1 to
+> S7 on `7a5331f`. **The Mac did not bear out the finding that the ninth folder is refused.** M0
+> (`0a5fa83`, 8.2.2) and M1 (`a60bbc3`, 9.0.0 without the raise), each started at a soft limit of
+> 256, both watched 41 folders with nothing refused. An experiment there showed why: a process
+> started at 256 reads 2,560 once it watches files through `notify` (macOS 26.7.1; what raises it
+> was not traced), so the budget was 213 folders, not 21. The reading of `notify`'s source stands;
+> the figure it started from did not. The owner ruled to keep the raise, as insurance against a
+> macOS that does not lift the limit by itself, since only 26.7.1 is measured. The comments were
+> reworded to say so (`753fa8b`, three review passes, the last with no findings; CI run
+> 46381263879), and the Mac then passed S1 to S7 on `753fa8b`, with the app's limit read as 12,544
+> before and after. Triaged on 2026-11-30: one fix, a rule in the release skill for writing a redone
+> bump's lockfile (`ef15381`, three review passes); two deferrals and six limits accepted with a
+> trigger (`open-items.md`); three accepted with none (`closed-items.md`). Squashed with the tree
+> unchanged and landed as `a27f64d` and `ef15381`; CI passed on `main` (run 46385796548). Dependabot
+> closed pull request #29 by itself. The *Findings* and the tasks below are as written before the
+> walks.
+
+
 **Goal:** take `notify` 9.0.0, the crate behind live reload and the sidebar's refresh, without
 losing either on macOS.
 

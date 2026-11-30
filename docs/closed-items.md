@@ -956,6 +956,21 @@ still to do. Same sections as there; a newly closed item goes at the end of its 
   70 and 349 where `main` had 218, 72 and 342. The file's "Regenerating" section now says how a
   licence string is put in a row, and the release skill asks for a recount when a crate comes or
   goes (`e8cd956`).*
+- [x] **`notify` 9 is held back** (added 2026-11-30,
+  `archive/plans/comrak-1.2-and-tauri-patches.md`, triage). Dependabot offers `notify` 8.2.2 to
+  9.0.0 (pull request #29), a rewrite of every backend; it was left out of the comrak and tauri bump
+  and gets a plan of its own. Known: on macOS 9.0.0 refuses a watch once the process watches more
+  folders than its open-file limit divided by twelve, counted across every watcher (read:
+  `notify-9.0.0/src/fsevent.rs:981-987`, `:588-603`), and `watch.rs` ignores that error, so the
+  folder would go unwatched without a word. Compiled against 9.0.0, `watch.rs` builds and lints
+  clean on Windows as it is. Not measured: the limit inside the app on the owner's Mac, and how many
+  folders the app watches in ordinary use. Reopen when Dependabot's pull request for it is next
+  taken up; that measurement on the Mac is the first step.
+  *Closed 2026-11-30 (`archive/plans/notify-9.md`): taken as `a27f64d`, with the app raising its own
+  open-file limit on macOS at start. The measurement asked for: started at 256, the app's limit read
+  2,560 on macOS 26.7.1 without that raise and 12,544 with it, and 41 folders were watched under
+  9.0.0 either way. Walked on all three platforms, seven steps each. What was put off or accepted is
+  in `open-items.md` and under* Accepted limits *below.*
 
 ## Needs a Mac, a Dependabot run, or an older build
 
@@ -1948,3 +1963,17 @@ tooling; listed so nobody rediscovers them.
   measured either; the renders themselves are the same byte for byte on the 88 tracked Markdown
   files (measured).
   *Kept 2026-11-30, owner's call, no trigger.*
+- [x] **`notify`'s warning that FSEvents misbehaves past a tenth of the open-file limit was not
+  reproduced** (`notify` 9 bump, `archive/plans/notify-9.md`). Its source says that past about a
+  tenth of the limit FSEvents closes a descriptor the process owns. On macOS 26.7.1 the app on
+  8.2.2, started at a limit of 256, watched 41 folders with no fault and nothing in the terminal.
+  Not tested further.
+  *Kept 2026-11-30: nothing was seen to fail, and the app now raises its limit at start.*
+- [x] **No open-file limit was read from an app that Finder started** (`notify` 9 bump,
+  `archive/plans/notify-9.md`). The walks launched the app from a shell with the soft limit set to
+  256, the figure `launchctl limit maxfiles` gives.
+  *Kept 2026-11-30: the app sets its own limit at start, whatever it is given.*
+- [x] **The Windows and Ubuntu walks of the `notify` 9 bump ran one commit before the one that
+  landed** (`archive/plans/notify-9.md`). They walked `7a5331f`; what landed has the tree of
+  `753fa8b` under `src-tauri`, which differs from it by two comments.
+  *Kept 2026-11-30: no code differs.*

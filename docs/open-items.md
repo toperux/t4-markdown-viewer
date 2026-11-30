@@ -267,16 +267,23 @@ The next two came out of the session-restore walks (`archive/plans/session-resto
   reopened the choice is to remove the guard or keep it and correct the comments. Reopen when
   the limits in `render.rs` are next touched, or at the next comrak bump.
 
-- [ ] **`notify` 9 is held back** (added 2026-11-30,
-  `archive/plans/comrak-1.2-and-tauri-patches.md`, triage). Dependabot offers `notify` 8.2.2 to
-  9.0.0 (pull request #29), a rewrite of every backend; it was left out of the comrak and tauri bump
-  and gets a plan of its own. Known: on macOS 9.0.0 refuses a watch once the process watches more
-  folders than its open-file limit divided by twelve, counted across every watcher (read:
-  `notify-9.0.0/src/fsevent.rs:981-987`, `:588-603`), and `watch.rs` ignores that error, so the
-  folder would go unwatched without a word. Compiled against 9.0.0, `watch.rs` builds and lints
-  clean on Windows as it is. Not measured: the limit inside the app on the owner's Mac, and how many
-  folders the app watches in ordinary use. Reopen when Dependabot's pull request for it is next
-  taken up; that measurement on the Mac is the first step.
+- [ ] **On macOS, the folder watcher takes longer to re-aim under `notify` 9** (added 2026-11-30,
+  `archive/plans/notify-9.md`, triage). Each expand or collapse in the sidebar builds the folder
+  watcher anew (`set_watch`). On the Mac (macOS 26.7.1) with 41 folders watched, that took up to 48
+  ms under 8.2.2 and up to 208 ms under 9.0.0 (the longest in each of two walks: 208 ms and 185 ms).
+  Under 9.0.0 it was 56 to 69 ms on the Windows VM and 10 to 14 ms on the Ubuntu VM, with up to 41
+  folders. Nothing visible is slow: the row opens first and the watcher follows. A file made in the
+  folder within that time could be missed until the next change there (reasoned, not seen). How the
+  time grows with more folders is not measured. Likely fix, seen in the source and not tried: hand
+  `notify` every folder in one call (`update_paths`) where `watch.rs` calls `watch` once for each.
+  Reopen on a report of a sidebar that is slow or stale on macOS, or at the next `notify` bump.
+
+- [ ] **A lost burst of file events is not followed by a rescan** (added 2026-11-30,
+  `archive/plans/notify-9.md`, triage). When the system drops events in a large burst, `notify` says
+  so with a rescan signal, and the app does not act on it: on all three platforms, before the bump
+  to 9 and after. Measured on Windows only: a burst of 20,000 files gave no such signal and no error
+  under 8.2.2 or 9.0.0. Reopen on a report of a sidebar or a document left stale after a large
+  change, such as a branch switch, or at the next `notify` bump.
 
 ## Accepted limits
 
@@ -900,3 +907,43 @@ as it is found.
   crate that only macOS or Linux reaches, which the Windows count does not see; that costs a
   recount that finds nothing.
   *Accepted 2026-11-30. Reopen if a recount finds the table wrong again.*
+- [ ] **Past the watcher's budget, a folder goes unwatched without a word** (added 2026-11-30,
+  `archive/plans/notify-9.md`, triage). On macOS `notify` 9 refuses a folder once the process
+  watches more folders than its open-file limit divided by twelve, counted across every watcher, and
+  `watch.rs` skips a refused folder silently, as it does on every platform. With the app's own raise
+  the limit read 12,544 on macOS 26.7.1, a budget of 1,045. A new watcher is built before the old
+  one is dropped, so one window's sidebar reaches the budget at about 520 folders expanded at once
+  (reasoned from the count, not run).
+  *Accepted 2026-11-30. Reopen on a report of a sidebar folder or a document that stops refreshing.*
+- [ ] **On macOS, programs the app starts inherit its raised open-file limit** (added 2026-11-30,
+  `archive/plans/notify-9.md`, triage): `open` for a clicked link, and the restart after an update.
+  A link was walked on macOS 26.7.1 by a scripted click and reached the default browser. A real
+  mouse click could not be made, as the app would not come to the front, and the restart after an
+  update was not walked.
+  *Accepted 2026-11-30. Reopen if a link or the restart after an update fails on macOS.*
+- [ ] **Parts of `notify` 9 were read, not run** (added 2026-11-30, `archive/plans/notify-9.md`,
+  triage): the overflow path on Windows, the unmount event on Linux, the event-id filter on macOS,
+  and the up to 0.5 s a watcher's stop can take there, which falls on the event loop when a window
+  closes (closing a second window on the Mac answered in 0.06 s). Its upgrade guide was not read. A
+  panic in the watcher's thread would end the release app (`panic = "abort"`); none is known to be
+  reachable.
+  *Accepted 2026-11-30. Reopen at the next `notify` bump, or on a crash or a hang tied to file
+  watching.*
+- [ ] **The updater's `tempfile` is built against `getrandom` 0.4.3** (added 2026-11-30,
+  `archive/plans/notify-9.md`, triage), where it was 0.3.4 before the `notify` 9 lockfile. No walk
+  reaches the updater: it needs a published update.
+  *Accepted 2026-11-30. Reopen if an update fails to download or install from a version built with
+  that lockfile.*
+- [ ] **The open-file limit on macOS is measured on 26.7.1 only** (added 2026-11-30,
+  `archive/plans/notify-9.md`, triage). Started at a limit of 256, a process read 2,560 once it
+  watched files through `notify`, and the app with its own raise to 10,240 read 12,544: something
+  adds 2,304. No crate in the build was found to call `setrlimit`, which points at the system's own
+  code, but it was not traced. macOS 13 to 25 were not walked. The app's raise is there so that it
+  does not depend on that lift.
+  *Accepted 2026-11-30. Reopen on a report of a stale sidebar from an older macOS, or when the macOS
+  13 check under* Deferred *is next done.*
+- [ ] **The watcher's path test may prove flaky** (added 2026-11-30, `archive/plans/notify-9.md`,
+  triage). `a_save_is_reported_under_the_canonical_path` waits on real file events, with ten tries.
+  It has passed three CI runs on each platform and six runs on the owner's PC.
+  *Accepted 2026-11-30. Reopen on its first failure in CI that no change explains; loosening or
+  dropping it is then the owner's call.*
