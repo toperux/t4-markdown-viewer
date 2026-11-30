@@ -1977,3 +1977,12 @@ tooling; listed so nobody rediscovers them.
   landed** (`archive/plans/notify-9.md`). They walked `7a5331f`; what landed has the tree of
   `753fa8b` under `src-tauri`, which differs from it by two comments.
   *Kept 2026-11-30: no code differs.*
+- [x] **`libc` 0.2.191 landed without a walk** (2026-11-30, Dependabot's bump from 0.2.189,
+  `987cf1d`). The lockfile changed by the version and its checksum only. CI compiled it on Windows,
+  macOS and Ubuntu, each of which has it in the build, and ran the tests. Two of them go through it:
+  the macOS limit test, which calls `getrlimit` and `setrlimit`, and the watcher's path test on
+  macOS and Ubuntu. The app was not run in a window on it: the walks of the `notify` 9 bump on the
+  same day ran on 0.2.189. The owner waived the plan steps for this bump.
+  *Kept 2026-11-30: `libc` only declares the system's C library, so what a bump can break is
+  compilation, which CI did on each platform, and the layout of a structure, which those tests
+  exercise on macOS and Ubuntu. The next walk of any change runs on it.*
