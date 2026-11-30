@@ -13,6 +13,9 @@ follow `linux.md` in this folder instead for steps 1, 2, 4 and 5, and on macOS
 scrolling, `#content`, `state.themes`, timing a render, one call at a time)
 apply to all three.
 
+Last walked, native dialogs apart, on Windows 11 26H2 (build 26300) with
+WebView2 158 against 1.9.4. Older gotchas' versions were not recorded.
+
 Sections: 1. Before launching · 2. Launch · 3. Drive · 4. Native dialogs ·
 5. Clean up · Other gotchas (from there to the end of the file).
 

@@ -108,14 +108,6 @@ The next two came out of the session-restore walks (`archive/plans/session-resto
   gave the default size there. Guess (unmeasured): the position set on the hidden window doesn't
   survive its being mapped already maximized under Mutter. Reopen with the tear-off placement work,
   or on a report.
-- [ ] **Settings' *Check now* may sit out of reach below the dialog** (added 2026-10-08, the 1.7.3 →
-  1.7.4 update walk on the Windows VM, 1920×1200). With the update dialog showing, the VM opened
-  Settings › *Check now*, but the button sat below the bottom edge of the Settings dialog and a
-  click there registered nothing (an empty status line); the offer came from the startup check
-  instead. Seen once, with 1.7.3. Not known: whether the Settings content scrolls there, whether the
-  update dialog on top hid it, or whether a default-size window shows it fine. The Mac's *Check now*
-  worked. First step: reproduce on the Windows VM with and without the update dialog open, at the
-  window's default size. Reopen with the next UI work, or on a report.
 - [ ] **A size for the document font** (added 2026-10-09, `archive/plans/document-font.md`, ruling F3).
   Settings › *Document font* picks the family only; the size stays the theme's. The walks
   (2026-10-09) measured Libron's x-height at 0.53 of the font size: about Azure DevOps' own
@@ -224,21 +216,6 @@ The next two came out of the session-restore walks (`archive/plans/session-resto
   the launcher keeps in `OWD`. Needs a plan of its own. Reopen at the next change to how the
   AppImage starts, or on a report.
 
-- [ ] **The Windows `drive-app` notes carry no "Proven on" stamp** (added 2026-11-28, the prompt
-  audit's full read). `linux.md` and `macos.md` each open with the OS and app version their
-  measured facts were taken on; `.claude/skills/drive-app/SKILL.md`, the Windows file, has none,
-  so nothing tells a reader when its measured gotchas need re-checking. The Windows and WebView2
-  versions those facts were measured on are not recorded, so the stamp cannot be added from
-  memory. Reopen at the next Windows walk: add the stamp with that run's Windows, WebView2 and
-  app versions.
-
-- [ ] **drive-app: that a reload clears page instrumentation is unmeasured** (added 2026-11-28,
-  the prompt audit's walk). `.claude/skills/drive-app/SKILL.md`, under *Instrumentation piles
-  up*, says `location.reload()` clears the listeners and wrappers earlier `eval`s installed, and
-  brings the window's tabs back. The tabs half is the skill's own measured note. The clearing
-  half is reasoned from how a page reload works; it was not run in the app. Reopen at the next
-  Windows walk: install a listener, reload, and check it is gone.
-
 - [ ] **`drive-app/SKILL.md` is close to the size that survives a compaction** (added
   2026-11-28, the prompt audit's walk). The file is 19,843 characters. After a compaction Claude
   Code re-attaches about the first 5,000 tokens of an invoked skill, about 20,000 characters (the
@@ -248,6 +225,8 @@ The next two came out of the session-restore walks (`archive/plans/session-resto
   end within its first 14,500 characters; a cut would drop the last page-level gotchas. Reopen
   at the next edit that adds text to the file: count its tokens, or move *Other gotchas* into a
   reference file with a contents list.
+  *Kept open by the owner 2026-11-30: a two-line stamp of the last Windows walk was added, which
+  takes the file from 19,843 to 19,988 characters. Its tokens are still not counted. Same trigger.*
 
 - [ ] **The description-list size guard may no longer be needed, and its comments describe the
   old comrak** (added 2026-11-30, `archive/plans/comrak-1.2-and-tauri-patches.md`, triage).

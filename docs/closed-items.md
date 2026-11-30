@@ -971,6 +971,41 @@ still to do. Same sections as there; a newly closed item goes at the end of its 
   2,560 on macOS 26.7.1 without that raise and 12,544 with it, and 41 folders were watched under
   9.0.0 either way. Walked on all three platforms, seven steps each. What was put off or accepted is
   in `open-items.md` and under* Accepted limits *below.*
+- [x] **Settings' *Check now* may sit out of reach below the dialog** (added 2026-10-08, the 1.7.3 →
+  1.7.4 update walk on the Windows VM, 1920×1200). With the update dialog showing, the VM opened
+  Settings › *Check now*, but the button sat below the bottom edge of the Settings dialog and a
+  click there registered nothing (an empty status line); the offer came from the startup check
+  instead. Seen once, with 1.7.3. Not known: whether the Settings content scrolls there, whether the
+  update dialog on top hid it, or whether a default-size window shows it fine. The Mac's *Check now*
+  worked. First step: reproduce on the Windows VM with and without the update dialog open, at the
+  window's default size. Reopen with the next UI work, or on a report.
+  *Closed 2026-11-30: not reproduced on `26ce435` (1.9.4), on the Windows VM. The Settings dialog
+  was rebuilt in 1.8.3 (`2959bf7`): *Updates* is its first section, and the dialog scrolls inside.
+  At the first-launch size (1100×860) the button is inside the dialog and a real click works. With
+  the update dialog showing, Settings cannot be opened at all; with it opened over Settings, a click
+  is blocked until it closes and works after. At the smallest window height the button starts out
+  under the pinned *Done* row: accepted, under* Accepted limits *below.*
+- [x] **The Windows `drive-app` notes carry no "Proven on" stamp** (added 2026-11-28, the prompt
+  audit's full read). `linux.md` and `macos.md` each open with the OS and app version their
+  measured facts were taken on; `.claude/skills/drive-app/SKILL.md`, the Windows file, has none,
+  so nothing tells a reader when its measured gotchas need re-checking. The Windows and WebView2
+  versions those facts were measured on are not recorded, so the stamp cannot be added from
+  memory. Reopen at the next Windows walk: add the stamp with that run's Windows, WebView2 and
+  app versions.
+  *Closed 2026-11-30: stamped from that day's walks on the Windows VM: Windows 11 Pro 26H2
+  (10.0.26300.9974), WebView2 158.0.4370.45, app 1.9.4. The line says "Last walked", not "Proven
+  on": those walks did not measure every gotcha in the file again, and did not run the native
+  dialogs.*
+- [x] **drive-app: that a reload clears page instrumentation is unmeasured** (added 2026-11-28,
+  the prompt audit's walk). `.claude/skills/drive-app/SKILL.md`, under *Instrumentation piles
+  up*, says `location.reload()` clears the listeners and wrappers earlier `eval`s installed, and
+  brings the window's tabs back. The tabs half is the skill's own measured note. The clearing
+  half is reasoned from how a page reload works; it was not run in the app. Reopen at the next
+  Windows walk: install a listener, reload, and check it is gone.
+  *Closed 2026-11-30: measured on the Windows VM (Windows 11 Pro 26H2, WebView2 158.0.4370.45, 1.9.4
+  at `26ce435`). After `location.reload()` a variable set on `window` was gone, a `keydown` listener
+  no longer fired, a wrapped `console.error` was native again, and the tab came back. The skill's
+  note holds.*
 
 ## Needs a Mac, a Dependabot run, or an older build
 
@@ -1986,3 +2021,11 @@ tooling; listed so nobody rediscovers them.
   *Kept 2026-11-30: `libc` only declares the system's C library, so what a bump can break is
   compilation, which CI did on each platform, and the layout of a structure, which those tests
   exercise on macOS and Ubuntu. The next walk of any change runs on it.*
+- [x] **At the smallest window height, Settings' *Check now* starts out under the pinned *Done*
+  row** (2026-11-30, the check that closed the *Check now* item, Windows VM, 1.9.4 at `26ce435`). At
+  the minimum inner height of 320 px the Settings dialog is 240 px tall and scrolls inside, and its
+  pinned *Done* row covers the button, so a click there lands on that row. One step of the wheel
+  scrolls the button clear, and the click then works. Measured on Windows only; macOS and Linux
+  share the page and the minimum.
+  *Kept 2026-11-30: it takes a window dragged to its smallest height to see, and one scroll to
+  pass.*
