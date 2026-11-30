@@ -267,29 +267,6 @@ The next two came out of the session-restore walks (`archive/plans/session-resto
   reopened the choice is to remove the guard or keep it and correct the comments. Reopen when
   the limits in `render.rs` are next touched, or at the next comrak bump.
 
-- [ ] **`comrak` comes with features the app does not use** (added 2026-11-30,
-  `archive/plans/comrak-1.2-and-tauri-patches.md`, triage). `src-tauri/Cargo.toml` takes
-  `comrak` with its default features (`cli`, `syntect-onig`, `bon`). `cli` is its command line
-  tool and brings in `clap`, `shell-words`, `xdg` and `fmt2io`, and turns on shortcodes
-  (`emojis`), `phoenix_heex`, attributes and, new in 1.2, grid tables, which is what brought
-  `unicode-width` into the lockfile with this bump (read from `comrak-1.2.0/Cargo.toml`). The
-  app calls none of it (reasoned: `render.rs` uses the parser, the HTML writer and the heading
-  adapter only). `default-features = false` is untried: whether it builds, and what it does to
-  the crate count and the size of the binary, are not measured. Reopen at the next comrak bump
-  or the next dependency clean-up.
-
-- [ ] **The licence list's counts are off** (added 2026-11-30,
-  `archive/plans/comrak-1.2-and-tauri-patches.md`, triage). `src-tauri/THIRD-PARTY-LICENSES.md`
-  says 349 crates reach the Windows release build. Counted the way its own "Regenerating"
-  section says, `main` had 339 before the comrak 1.2 bump and has 342 after it: four in under
-  `MIT OR Apache-2.0` (`unicode-width` 0.2.3, `hybrid-array` 0.4.15, `const-oid` 0.10.3, and
-  `windows-sys` 0.52.0 beside the 0.61 the build already has), one out under `MIT`
-  (`generic-array` 0.14.7). No licence the list does not already have came in (measured), so
-  what it asks of the app is unchanged. Which per-licence rows are off, and by how much, is not
-  checked: that is the re-audit. Reopen together with the `comrak` features entry above, which
-  takes crates out of the list (`fmt2io` is the only one under `MITNFA`), or before the next
-  release, whichever comes first.
-
 - [ ] **`notify` 9 is held back** (added 2026-11-30,
   `archive/plans/comrak-1.2-and-tauri-patches.md`, triage). Dependabot offers `notify` 8.2.2 to
   9.0.0 (pull request #29), a rewrite of every backend; it was left out of the comrak and tauri bump
@@ -915,3 +892,11 @@ as it is found.
   installed by a release that carries this Tauri (reasoned).
   *Accepted 2026-11-30. Reopen at the first update a Mac installs from a release that carries
   Tauri 2.12.7: check whether the app comes to the front.*
+- [ ] **The release skill's recount rule fires on a crate coming or going, not on everything the
+  licence table depends on** (added 2026-11-30, `archive/plans/comrak-features-and-licence-list.md`,
+  triage). The rule in `.claude/skills/release/SKILL.md` asks for a recount of the Rust table in
+  `src-tauri/THIRD-PARTY-LICENSES.md` when a `name =` line is added to or gone from `Cargo.lock`.
+  It misses a bump that changes a crate's `license` string and nothing else. It also fires for a
+  crate that only macOS or Linux reaches, which the Windows count does not see; that costs a
+  recount that finds nothing.
+  *Accepted 2026-11-30. Reopen if a recount finds the table wrong again.*

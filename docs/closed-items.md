@@ -924,6 +924,38 @@ still to do. Same sections as there; a newly closed item goes at the end of its 
   45 443, 44 401 and 43 332 px off; a closed tab reopened, a picture in the same tab, Back,
   and pictures still loading above the place the same. What is left is in `open-items.md`,
   under *Accepted limits*.*
+- [x] **`comrak` comes with features the app does not use** (added 2026-11-30,
+  `archive/plans/comrak-1.2-and-tauri-patches.md`, triage). `src-tauri/Cargo.toml` takes
+  `comrak` with its default features (`cli`, `syntect-onig`, `bon`). `cli` is its command line
+  tool and brings in `clap`, `shell-words`, `xdg` and `fmt2io`, and turns on shortcodes
+  (`emojis`), `phoenix_heex`, attributes and, new in 1.2, grid tables, which is what brought
+  `unicode-width` into the lockfile with this bump (read from `comrak-1.2.0/Cargo.toml`). The
+  app calls none of it (reasoned: `render.rs` uses the parser, the HTML writer and the heading
+  adapter only). `default-features = false` is untried: whether it builds, and what it does to
+  the crate count and the size of the binary, are not measured. Reopen at the next comrak bump
+  or the next dependency clean-up.
+  *Closed 2026-11-30: `comrak` is taken with `default-features = false` (`1d4d28d`,
+  `archive/plans/comrak-features-and-licence-list.md`). 29 packages left the lockfile, and 30
+  crates left the Windows build (342 to 312), 28 the Linux one and 29 the macOS one. The 88
+  tracked Markdown files render byte for byte the same before and after (measured), and the exe
+  of a plain release build is 610,304 bytes (7.7%) smaller.*
+- [x] **The licence list's counts are off** (added 2026-11-30,
+  `archive/plans/comrak-1.2-and-tauri-patches.md`, triage). `src-tauri/THIRD-PARTY-LICENSES.md`
+  says 349 crates reach the Windows release build. Counted the way its own "Regenerating"
+  section says, `main` had 339 before the comrak 1.2 bump and has 342 after it: four in under
+  `MIT OR Apache-2.0` (`unicode-width` 0.2.3, `hybrid-array` 0.4.15, `const-oid` 0.10.3, and
+  `windows-sys` 0.52.0 beside the 0.61 the build already has), one out under `MIT`
+  (`generic-array` 0.14.7). No licence the list does not already have came in (measured), so
+  what it asks of the app is unchanged. Which per-licence rows are off, and by how much, is not
+  checked: that is the re-audit. Reopen together with the `comrak` features entry above, which
+  takes crates out of the list (`fmt2io` is the only one under `MITNFA`), or before the next
+  release, whichever comes first.
+  *Closed 2026-11-30: recounted once the `comrak` features were gone (`1d4d28d`): 312 crates,
+  the `MIT OR Apache-2.0` row 195, `MIT` 67, `Unicode-3.0` 20, the `MITNFA` row gone, the ten
+  other rows as they were. Before the change two rows and the total were off: the file said 227,
+  70 and 349 where `main` had 218, 72 and 342. The file's "Regenerating" section now says how a
+  licence string is put in a row, and the release skill asks for a recount when a crate comes or
+  goes (`e8cd956`).*
 
 ## Needs a Mac, a Dependabot run, or an older build
 
@@ -1890,4 +1922,29 @@ tooling; listed so nobody rediscovers them.
   ran under Xvfb, so how windows stack on a real GNOME desktop is not tested. On Windows the
   console was read from about 1 s after load. All six steps passed on all three (Windows 11 Pro
   10.0.26300, macOS 26.7.1, Ubuntu 26.04.1), and no console error was seen on Windows or Ubuntu.
+  *Kept 2026-11-30, owner's call, no trigger.*
+- [x] **`regex-automata` is built without its full DFA engine** (added 2026-11-30,
+  `archive/plans/comrak-features-and-licence-list.md`, triage). `fancy-regex`, which left with
+  `comrak`'s default features, had turned on its `dfa`, `dfa-build`, `dfa-search`, `nfa` and
+  `perf` features, on every platform (measured: `cargo metadata`'s resolved features, before and
+  after). `regex` still uses the crate, for `tauri-utils` and `urlpattern`. Every engine gives
+  the same matches (from knowledge of the crate's contract, not tested), so only speed could
+  differ, on patterns small enough for a full DFA; that speed is not measured. The app's
+  capabilities name no remote URL patterns. In the same way `rustix` lost `termios` on Linux and
+  macOS, which no crate that stays asks for; CI passed on all three platforms. No other crate
+  that stays changed its features.
+  *Kept 2026-11-30, owner's call, no trigger.*
+- [x] **The exe size saved by dropping `comrak`'s default features is from a plain build**
+  (added 2026-11-30, `archive/plans/comrak-features-and-licence-list.md`, triage). 7,883,264
+  bytes before and 7,272,960 after, 610,304 (7.7%) smaller, with `cargo build --release --locked
+  --features tauri/custom-protocol` on Windows 11 (measured). Unsigned, and not built by `cargo
+  tauri build` as the release is. The installers were not built, and macOS and Linux were not
+  measured.
+  *Kept 2026-11-30, owner's call, no trigger.*
+- [x] **Build and render times were not measured for the `comrak` features change** (added
+  2026-11-30, `archive/plans/comrak-features-and-licence-list.md`, triage). The time of a clean
+  build before and after was not measured (after, the release build compiled 295 crates in 1 min
+  42 s on the owner's PC; the build before it was not a clean one). Render times were not
+  measured either; the renders themselves are the same byte for byte on the 88 tracked Markdown
+  files (measured).
   *Kept 2026-11-30, owner's call, no trigger.*

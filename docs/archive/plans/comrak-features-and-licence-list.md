@@ -1,5 +1,14 @@
 # comrak Without Its Default Features, and the Licence List Plan
 
+> **Status (2026-11-30): done.** Planned and reviewed (four passes, the last with no findings);
+> three rulings, all A. Built on the owner's go as `1d4d28d`, with the skill line as `e8cd956`,
+> and reviewed (one pass, no findings). The lockfile came out as rehearsed (`0 280`, the same
+> blob id) and the recount gave 312. CI passed on all three legs on the temporary branch (run
+> 46306644977) and on `main` after the push (run 46345046884), both at `e8cd956`. No walk
+> (ruling 1). Triaged on 2026-11-30: nothing to fix; three limits accepted with no trigger
+> (`closed-items.md`) and one with a trigger (`open-items.md`). The two deferred entries of the
+> *Spec* are closed. Dependabot rebased pull request #29 onto the new `main` by itself.
+
 **Goal:** stop building the parts of `comrak` the app never calls, and make
 `src-tauri/THIRD-PARTY-LICENSES.md` count the crates that are really in the build.
 
