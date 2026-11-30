@@ -2071,7 +2071,43 @@ fn as_host(cmd: &mut Command) {
     cmd.current_dir(dir);
 }
 
+/// Lift this process's limit on open files to `OPEN_MAX`, or to the hard limit
+/// if that is lower.
+///
+/// The folder watcher's budget hangs on this limit: `notify` refuses a folder
+/// once the app watches more than a twelfth of it, and that folder then goes
+/// unwatched without a word. An app starts at 256 (`launchctl limit
+/// maxfiles`), which is 21 folders for the whole app. macOS lifts that to
+/// 2,560 by itself once watching starts (measured 2026-11-30, macOS 26.7.1),
+/// but that is only measured, not documented anywhere found, so the app does
+/// not count on it.
+#[cfg(target_os = "macos")]
+fn raise_file_limit() {
+    /// `OPEN_MAX` in `<sys/syslimits.h>`: what `setrlimit`'s man page says to cap
+    /// a soft limit at, whatever the hard one says.
+    const OPEN_MAX: libc::rlim_t = 10_240;
+
+    let mut limit = libc::rlimit {
+        rlim_cur: 0,
+        rlim_max: 0,
+    };
+    // SAFETY: both calls only read or write the struct handed to them.
+    unsafe {
+        if libc::getrlimit(libc::RLIMIT_NOFILE, &mut limit) != 0 {
+            return;
+        }
+        let most = limit.rlim_max.min(OPEN_MAX);
+        if limit.rlim_cur < most {
+            limit.rlim_cur = most;
+            libc::setrlimit(libc::RLIMIT_NOFILE, &limit);
+        }
+    }
+}
+
 fn main() {
+    #[cfg(target_os = "macos")]
+    raise_file_limit();
+
     // Before anything starts a thread: `set_var` must not race another
     // thread's read. A block, since `#[cfg]` can't sit on an `if`.
     #[cfg(target_os = "linux")]
@@ -2905,5 +2941,29 @@ mod tests {
         ] {
             assert!(names.contains(&name), "{name} missing from {args}");
         }
+    }
+
+    /// The test harness may have lifted the limit further already, so this
+    /// checks the floor, and that nothing is ever lowered.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn the_file_limit_is_raised_and_never_lowered() {
+        let read = || {
+            let mut limit = libc::rlimit {
+                rlim_cur: 0,
+                rlim_max: 0,
+            };
+            assert_eq!(
+                unsafe { libc::getrlimit(libc::RLIMIT_NOFILE, &mut limit) },
+                0
+            );
+            limit
+        };
+        let before = read();
+        raise_file_limit();
+        let after = read();
+        assert!(after.rlim_cur >= before.rlim_cur);
+        assert!(after.rlim_cur >= after.rlim_max.min(10_240));
+        assert_eq!(after.rlim_max, before.rlim_max);
     }
 }

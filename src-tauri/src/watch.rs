@@ -164,4 +164,39 @@ mod tests {
         assert_eq!(burst, vec![1]);
         drop(tx);
     }
+
+    /// The app tells its own files from the rest by comparing an event's path
+    /// with the canonical path of each (`watch_files`), so the watcher has to
+    /// spell a saved file exactly as `canonicalize` does. Saved the way editors
+    /// do it, by a rename over the target, and tried again a few times: an
+    /// event from before the watch took hold is allowed to go missing.
+    #[test]
+    fn a_save_is_reported_under_the_canonical_path() {
+        let dir = std::env::temp_dir().join(format!("t4-watch-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let dir = std::fs::canonicalize(&dir).unwrap();
+        let file = dir.join("a.md");
+        std::fs::write(&file, "0").unwrap();
+        let file = std::fs::canonicalize(&file).unwrap();
+
+        let (tx, rx) = channel::<notify::Result<notify::Event>>();
+        let mut watcher = notify::recommended_watcher(move |res| {
+            let _ = tx.send(res);
+        })
+        .unwrap();
+        watcher.watch(&dir, RecursiveMode::NonRecursive).unwrap();
+
+        let seen = (1..=10).any(|i| {
+            let tmp = dir.join("a.md.tmp");
+            std::fs::write(&tmp, i.to_string()).unwrap();
+            std::fs::rename(&tmp, &file).unwrap();
+            drain(&rx, Duration::from_millis(500), Duration::from_secs(1))
+                .iter()
+                .flatten()
+                .any(|ev| is_content_change(&ev.kind) && ev.paths.contains(&file))
+        });
+        drop(watcher);
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(seen, "no event named {file:?}");
+    }
 }

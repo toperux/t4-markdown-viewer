@@ -82,7 +82,7 @@ excluded. Every crate declares an SPDX license; none relies on a bare
 
 | License | Crates | Obligation |
 | --- | --- | --- |
-| `MIT OR Apache-2.0` (incl. legacy `MIT/Apache-2.0` spellings, and a third option: `Zlib`, `ISC`, `0BSD`) | 195 | attribution |
+| `MIT OR Apache-2.0` (incl. legacy `MIT/Apache-2.0` spellings, and a third option: `Zlib`, `ISC`, `0BSD`) | 194 | attribution |
 | `MIT` | 67 | attribution |
 | `Unicode-3.0` (incl. `(MIT OR Apache-2.0) AND Unicode-3.0` and `… AND Unicode-DFS-2016`) | 20 | attribution |
 | `Unlicense OR MIT` | 10 | none |
@@ -92,6 +92,7 @@ excluded. Every crate declares an SPDX license; none relies on a bare
 | `ISC` | 2 — `rustls-webpki`, `untrusted` | attribution |
 | `CC0-1.0` (incl. `… OR MIT-0 OR Apache-2.0`) | 2 — `notify`, `dunce` | none (public-domain dedication) |
 | `Zlib` | 1 — `foldhash` | attribution |
+| `BSL-1.0` | 1 — `xxhash-rust` | none for a binary (its notice goes with copies of the source) |
 | `Apache-2.0` only | 2 — `tao`, `sync_wrapper` | preserve `NOTICE`, patent grant |
 | `Apache-2.0 AND ISC` | 1 — `ring` | preserve `NOTICE`, patent grant, attribution |
 | `Apache-2.0 AND MIT` | 1 — `dpi` | preserve `NOTICE`, patent grant, attribution |
