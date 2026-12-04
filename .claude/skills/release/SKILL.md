@@ -57,7 +57,12 @@ v1.3.0 shipping an installer named 1.2.0, which the updater then refuses.
      worktree outside the repo folder, then copy `Cargo.toml` and
      `Cargo.lock` into the checkout together: an editor's Rust tooling
      resolves a changed `Cargo.toml` by itself within seconds, and its
-     lockfile, though valid, can differ from the one that was reviewed. Then
+     lockfile, though valid, can differ from the one that was reviewed. When
+     the lockfile holds more than one version of the crate, `-p <crate>`
+     does not say which one to move: change the requirement and run `cargo
+     update -w` instead, which adds what the new requirement needs and keeps
+     the versions already locked, though it may re-point a dependency from
+     one locked version to another (cargo 1.99.0, Windows, 2026-12-04). Then
      check that `git hash-object src-tauri/Cargo.lock` prints the id of the
      PR's own lockfile (`git fetch origin pull/<n>/head`, then
      `git rev-parse FETCH_HEAD:src-tauri/Cargo.lock`), or account for every
