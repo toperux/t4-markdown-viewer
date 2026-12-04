@@ -106,6 +106,10 @@ v1.3.0 shipping an installer named 1.2.0, which the updater then refuses.
      the app already does, however large (centring the reading column was a
      patch).
 
+   When the owner has already named the kind (patch, minor or major), that
+   names the number, the next one of that kind after the version in
+   `src-tauri/Cargo.toml`: state it in one line and go on, without asking.
+
    A published version cannot be taken back: withdrawing it does not undo
    the copies that took it, and they cannot step down to a lower version.
 4. **Bump** `Cargo.toml`, then `cargo check` to refresh `Cargo.lock`. Plain
