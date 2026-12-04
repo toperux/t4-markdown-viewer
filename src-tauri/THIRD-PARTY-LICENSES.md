@@ -75,14 +75,14 @@ endorsed by those projects.
 
 ## Rust dependencies
 
-312 crates reach the Windows release build. Audited against
+314 crates reach the Windows release build. Audited against
 `cargo metadata --filter-platform x86_64-pc-windows-msvc`, dev-dependencies
 excluded. Every crate declares an SPDX license; none relies on a bare
 `license-file`.
 
 | License | Crates | Obligation |
 | --- | --- | --- |
-| `MIT OR Apache-2.0` (incl. legacy `MIT/Apache-2.0` spellings, and a third option: `Zlib`, `ISC`, `0BSD`) | 194 | attribution |
+| `MIT OR Apache-2.0` (incl. legacy `MIT/Apache-2.0` spellings, and a third option: `Zlib`, `ISC`, `0BSD`) | 196 | attribution |
 | `MIT` | 67 | attribution |
 | `Unicode-3.0` (incl. `(MIT OR Apache-2.0) AND Unicode-3.0` and `… AND Unicode-DFS-2016`) | 20 | attribution |
 | `Unlicense OR MIT` | 10 | none |

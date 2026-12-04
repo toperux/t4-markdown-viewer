@@ -44,7 +44,7 @@ libc = "0.2"
 # compositor knows. Tauri exposes no z-order, so hit-testing calls
 # WindowFromPoint directly.
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = [
+windows-sys = { version = "0.101", features = [
   "Win32_Foundation",
   "Win32_UI_WindowsAndMessaging",
 ] }
