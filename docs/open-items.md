@@ -28,7 +28,7 @@ section, so this file lists only what is still to do. Finished plans and reviews
   and are now archived, so it was invisible. t4-git-ui carries the same item in its
   `docs/plans/open-items.md` §K.
   *Snoozed by the owner 2026-09-24 until 2026-12-23, three months before the first brownout:
-  not to be raised or offered before then.*
+  not to be raised or offered before then, and raised first from that date.*
 
 ## Deferred
 
