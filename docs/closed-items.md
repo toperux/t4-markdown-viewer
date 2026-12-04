@@ -2039,13 +2039,3 @@ tooling; listed so nobody rediscovers them.
   compiled and tested the lockfile on Windows, macOS and Ubuntu, and Release dry run 47275646549
   packaged it on all three. The app was not run in a window on it.
   *Kept 2026-12-04: the code the bump changes is not in the build.*
-- [x] **`windows-sys` 0.101 landed without a walk** (2026-12-04, redone from Dependabot's bump from
-  0.61.2, `50bae7f`, `archive/plans/dependabot-prs-31-33.md`). Only `hwnd_at` uses the crate, to
-  find the window under the cursor in a tab drag. The four declarations it uses (`POINT`,
-  `WindowFromPoint`, `GetAncestor`, `GA_ROOT`) are the same in the registry sources of 0.61.2 and
-  0.101.0, and so is the `#[link]` attribute on x86_64. The gates passed on Windows, CI on all three
-  platforms, and Release dry run 47275646549 built it on Windows. No tab was dragged between two
-  windows on it.
-  *Kept 2026-12-04: the crate only declares the system's functions, so what a bump can break is
-  compilation, which CI did, and the shape of a declaration, which was compared. The next Windows
-  walk of any change runs on it.*

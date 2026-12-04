@@ -926,3 +926,14 @@ as it is found.
   It has passed three CI runs on each platform and six runs on the owner's PC.
   *Accepted 2026-11-30. Reopen on its first failure in CI that no change explains; loosening or
   dropping it is then the owner's call.*
+- [ ] **A tab dragged between two windows is unwalked under `windows-sys` 0.101** (added 2026-12-04,
+  `archive/plans/dependabot-prs-31-33.md`, triage and the review after it). Only `hwnd_at` uses the
+  crate, to find the window under the cursor when a tab is dropped; an answer of no window tears the
+  tab off into a window of its own. The four declarations it uses (`POINT`, `WindowFromPoint`,
+  `GetAncestor`, `GA_ROOT`) are unchanged in library, ABI, types and value between the registry
+  sources of 0.61.2 and 0.101.0, and the `#[link]` attribute is the same on x86_64. The gates passed
+  on Windows, CI on all three platforms, and Release dry run 47275646549 built it on Windows. The
+  app was not run on it.
+  *Accepted 2026-12-04. The next Windows walk of any change drags a tab from one window onto
+  another, which closes this. Reopen sooner on a report from Windows of a tab dropped on another
+  window opening in a window of its own.*

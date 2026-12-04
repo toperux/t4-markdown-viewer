@@ -10,8 +10,9 @@
 > `windows-sys` change cargo points `cssparser-macros` back at `syn` 3.0.9, which undoes #31's side
 > effect; Task 2 steps 2 and 4 expected it to stay, and the owner ruled to take cargo's lockfile as
 > written. The CI run on `1d41605` alone was cancelled by the next push; the run on `f0c5832` covers
-> both merges. No walk was asked for: both crate bumps are in `closed-items.md` › *Accepted limits*.
-> Alert GHSA-8wcq-xq25-7fhm reads fixed. Nothing left open.
+> both merges. No walk was asked for: `cookie`'s bump is in `closed-items.md` › *Accepted limits*,
+> and the tab drag left unwalked under `windows-sys` 0.101 is in `open-items.md` › *Accepted
+> limits*. Alert GHSA-8wcq-xq25-7fhm reads fixed. No item awaits a ruling.
 
 **Goal:** land the three open Dependabot bumps on `main`: `cookie` 0.18.3 (#31) and
 `softprops/action-gh-release` 3.0.5 (#32) as Dependabot made them, and `windows-sys` 0.101 (#33)
