@@ -438,6 +438,9 @@ still to do. Same sections as there; a newly closed item goes at the end of its 
   *Done in code 2026-09-26, 08606a8: a dry run now rehearses publish too — it drafts a release
   `dry-run-<run id>`, checks its assets against `dist/`, then deletes it. First real run is the
   pre-release dry run, tracked in `open-items.md`.*
+  *2026-12-04: the trigger fired with `action-gh-release` 3.0.5 (`1d41605`). Dry run 47275646549 on
+  `50bae7f` passed: the new action made the draft, and the run checked it against `dist/` and
+  deleted it (`archive/plans/dependabot-prs-31-33.md`).*
 - [x] **#47: each `more` click re-reflows a one-line JSON file, up to 8× its size, per click.**
   Memory, not just time. Reopen on an out-of-memory report; N concurrent clicks hold N copies
   at once.
@@ -2029,3 +2032,20 @@ tooling; listed so nobody rediscovers them.
   share the page and the minimum.
   *Kept 2026-11-30: it takes a window dragged to its smallest height to see, and one scroll to
   pass.*
+- [x] **`cookie` 0.18.3 landed without a walk** (2026-12-04, Dependabot's bump from 0.18.2,
+  `f0c5832`, `archive/plans/dependabot-prs-31-33.md`). It fixes GHSA-8wcq-xq25-7fhm: nonces for
+  private cookies could repeat in a process that forks. `cargo metadata` resolves `cookie` with no
+  features on, so the private-cookie code the release changes is not compiled into the app. CI
+  compiled and tested the lockfile on Windows, macOS and Ubuntu, and Release dry run 47275646549
+  packaged it on all three. The app was not run in a window on it.
+  *Kept 2026-12-04: the code the bump changes is not in the build.*
+- [x] **`windows-sys` 0.101 landed without a walk** (2026-12-04, redone from Dependabot's bump from
+  0.61.2, `50bae7f`, `archive/plans/dependabot-prs-31-33.md`). Only `hwnd_at` uses the crate, to
+  find the window under the cursor in a tab drag. The four declarations it uses (`POINT`,
+  `WindowFromPoint`, `GetAncestor`, `GA_ROOT`) are the same in the registry sources of 0.61.2 and
+  0.101.0, and so is the `#[link]` attribute on x86_64. The gates passed on Windows, CI on all three
+  platforms, and Release dry run 47275646549 built it on Windows. No tab was dragged between two
+  windows on it.
+  *Kept 2026-12-04: the crate only declares the system's functions, so what a bump can break is
+  compilation, which CI did, and the shape of a declaration, which was compared. The next Windows
+  walk of any change runs on it.*

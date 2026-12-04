@@ -1,5 +1,18 @@
 # Dependabot PRs #31, #32 and #33 Plan
 
+> **Status (2026-12-04):** executed in full. #32 and #31 were merged at their reviewed heads with
+> the admin bypass (`1d41605`, `f0c5832`); #33 was redone as `50bae7f` and Dependabot closed it
+> after the push. The gates passed on Windows (219 tests). CI passed on all three platforms on
+> `f0c5832` (run 47272594714) and on `50bae7f` (run 47274435535). The licence table reads 314 and
+> 196. Dry run 47275646549 on `50bae7f` passed on all three platforms: the new action made the
+> draft, the run checked it against `dist/` and deleted it, and no `dry-run-*` draft or tag is left.
+> The session approved the `signing` environment at the owner's word. Two deviations. With the
+> `windows-sys` change cargo points `cssparser-macros` back at `syn` 3.0.9, which undoes #31's side
+> effect; Task 2 steps 2 and 4 expected it to stay, and the owner ruled to take cargo's lockfile as
+> written. The CI run on `1d41605` alone was cancelled by the next push; the run on `f0c5832` covers
+> both merges. No walk was asked for: both crate bumps are in `closed-items.md` › *Accepted limits*.
+> Alert GHSA-8wcq-xq25-7fhm reads fixed. Nothing left open.
+
 **Goal:** land the three open Dependabot bumps on `main`: `cookie` 0.18.3 (#31) and
 `softprops/action-gh-release` 3.0.5 (#32) as Dependabot made them, and `windows-sys` 0.101 (#33)
 redone locally.
