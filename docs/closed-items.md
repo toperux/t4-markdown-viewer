@@ -2054,3 +2054,26 @@ tooling; listed so nobody rediscovers them.
   compiled and tested the lockfile on Windows, macOS and Ubuntu, and Release dry run 47275646549
   packaged it on all three. The app was not run in a window on it.
   *Kept 2026-12-04: the code the bump changes is not in the build.*
+- [x] **The tokens of the shortened `drive-app/SKILL.md` are not counted** (2026-12-05,
+  `archive/plans/drive-app-gotchas-file.md`, triage). With the gotchas moved to `gotchas.md` the
+  file is 12,381 characters. After a compaction Claude Code re-attaches about the first 5,000 tokens
+  of an invoked skill, about 20,000 characters (the owner's check of the Claude Code skills docs,
+  2026-11-28). That the file fits is reasoned from its size, not measured.
+  *Kept 2026-12-05: the file is 38% under the character estimate.*
+- [x] **Whether a reference file stays with a session after a compaction is not known** (2026-12-05,
+  `archive/plans/drive-app-gotchas-file.md`, triage). `.claude/skills/drive-app/gotchas.md` holds 25
+  of the skill's gotchas. Whether Claude Code keeps a reference file a session read before a
+  compaction was not looked up.
+  *Kept 2026-12-05: `SKILL.md` says to read `gotchas.md` again after a compaction, which is safe
+  either way.*
+- [x] **A closed entry names the old place of a drive-app gotcha** (2026-12-05,
+  `archive/plans/drive-app-gotchas-file.md`, triage). Under *Deferred*, *drive-app: that a reload
+  clears page instrumentation is unmeasured* says the note is in `SKILL.md`, under *Instrumentation
+  piles up*. That bullet is in `gotchas.md` since 2026-12-05.
+  *Kept 2026-12-05: a closed entry records what was true when it closed.*
+- [x] **`drive-app/SKILL.md` gives no check date for what a compaction keeps** (2026-12-05,
+  `archive/plans/drive-app-gotchas-file.md`, triage), the change review's note. Under *Other
+  gotchas* it says a compaction keeps only the start of a long skill, with no figure and no date.
+  The figure and its date are in the entry above on the file's tokens.
+  *Kept 2026-12-05: the reviewer judged it acceptable, and a stamp would cost another edit and
+  review pass.*
