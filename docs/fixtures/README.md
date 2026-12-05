@@ -1,8 +1,7 @@
 # Fixtures
 
 Markdown documents (and the images they reference) used by the manual and
-`drive-app` checks in the archived Mermaid and viewer plans. They used to
-live only in a session's scratchpad, where they'd vanish with it; they're
+`drive-app` checks in the archived Mermaid and viewer plans. They're
 kept here so a check can be re-run later.
 
 - `all-types.md` — one section per mermaid 11.17.2 diagram type, plus a

@@ -280,9 +280,6 @@ by default binds `Cmd+W` to the window, which would leave no way to close a tab
 from the keyboard. Quit is replaced as well, so each window can send where it
 stands before the app exits.
 
-Theme cycling used to be `Ctrl+T`; it moved to `F8` so the tab shortcuts could
-follow the conventions every browser and editor already uses.
-
 ### History
 
 Relative `.md` links load in place and build a back/forward stack, as in a

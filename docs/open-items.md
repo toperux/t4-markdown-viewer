@@ -2,12 +2,7 @@
 
 ## Context
 
-Collected on 2026-09-11, after v1.5.9. Sources: a review of history since v1.5.0, CI and
-GitHub state, and a smoke run of the debug build using the `drive-app` skill. Swept after
-v1.6.5 and the full review of 2026-09-20, again on 2026-09-25 after the full review of
-2026-09-25 and v1.6.8, and again on 2026-09-26 after that review's follow-up round closed
-#37, #43, #44, #46, #47, #48 and the sidebar-after-restore item; the release-pipeline item
-closed the same day. Nothing here blocks a release.
+How this list was collected and swept is in `open-items-history.md`.
 
 Tick an item as it closes, then move it with its notes to `closed-items.md`, under the same
 section, so this file lists only what is still to do. Finished plans and reviews live in
@@ -266,8 +261,7 @@ The next two came out of the session-restore walks (`archive/plans/session-resto
 
 ## Accepted limits
 
-Not bugs to fix; here so nobody rediscovers them. The three the 2026-09-12 review parked were
-all lifted or retired on 2026-09-25 (`closed-items.md`). A limit the owner keeps with a reopen
+Not bugs to fix; here so nobody rediscovers them. A limit the owner keeps with a reopen
 trigger stays here until it reopens or lifts; one kept with no trigger moves to
 `closed-items.md`, under *Accepted limits*. None is waiting for a ruling: each limit is ruled on
 as it is found.
