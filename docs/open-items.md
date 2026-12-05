@@ -211,18 +211,6 @@ The next two came out of the session-restore walks (`archive/plans/session-resto
   the launcher keeps in `OWD`. Needs a plan of its own. Reopen at the next change to how the
   AppImage starts, or on a report.
 
-- [ ] **`drive-app/SKILL.md` is close to the size that survives a compaction** (added
-  2026-11-28, the prompt audit's walk). The file is 19,843 characters. After a compaction Claude
-  Code re-attaches about the first 5,000 tokens of an invoked skill, about 20,000 characters (the
-  owner's check of the Claude Code skills docs, 2026-11-28). The file's token count is not
-  measured, and text this dense with code can hold more tokens than that estimate allows. The
-  rules that must survive (the VM rule, the settings backups, the `sendkeys.ps1` and NSIS rules)
-  end within its first 14,500 characters; a cut would drop the last page-level gotchas. Reopen
-  at the next edit that adds text to the file: count its tokens, or move *Other gotchas* into a
-  reference file with a contents list.
-  *Kept open by the owner 2026-11-30: a two-line stamp of the last Windows walk was added, which
-  takes the file from 19,843 to 19,988 characters. Its tokens are still not counted. Same trigger.*
-
 - [ ] **The description-list size guard may no longer be needed, and its comments describe the
   old comrak** (added 2026-11-30, `archive/plans/comrak-1.2-and-tauri-patches.md`, triage).
   `MAX_DETAILS` in `render.rs` was made to bound a reparse cost in comrak before 1.2. Measured on

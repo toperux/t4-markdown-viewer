@@ -1009,6 +1009,21 @@ still to do. Same sections as there; a newly closed item goes at the end of its 
   at `26ce435`). After `location.reload()` a variable set on `window` was gone, a `keydown` listener
   no longer fired, a wrapped `console.error` was native again, and the tab came back. The skill's
   note holds.*
+- [x] **`drive-app/SKILL.md` is close to the size that survives a compaction** (added
+  2026-11-28, the prompt audit's walk). The file is 19,843 characters. After a compaction Claude
+  Code re-attaches about the first 5,000 tokens of an invoked skill, about 20,000 characters (the
+  owner's check of the Claude Code skills docs, 2026-11-28). The file's token count is not
+  measured, and text this dense with code can hold more tokens than that estimate allows. The
+  rules that must survive (the VM rule, the settings backups, the `sendkeys.ps1` and NSIS rules)
+  end within its first 14,500 characters; a cut would drop the last page-level gotchas. Reopen
+  at the next edit that adds text to the file: count its tokens, or move *Other gotchas* into a
+  reference file with a contents list.
+  *Kept open by the owner 2026-11-30: a two-line stamp of the last Windows walk was added, which
+  takes the file from 19,843 to 19,988 characters. Its tokens are still not counted. Same trigger.*
+  *Closed 2026-12-05: the owner chose the move. The gotchas are in
+  `.claude/skills/drive-app/gotchas.md`, which has a contents list; `SKILL.md` is 12,381
+  characters and keeps the four rules that must survive. Its tokens are still not counted: at
+  that size it is reasoned to fit, not measured.*
 
 ## Needs a Mac, a Dependabot run, or an older build
 
