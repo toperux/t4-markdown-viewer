@@ -248,7 +248,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/drive-app/scr
   you mean with `-Hwnd`. Alt+←/→ as the app's own shortcut (`onKeydown` → `go`)
   also works as a CDP key event with `modifiers: 1`; only the webview's own
   accelerators need the OS.
-- **Never install a local NSIS build on the host.** Use Windows Sandbox.
+- **Never install a local NSIS build on the owner's PC.** The installer takes
+  its folder and uninstall entry from the product name, not the identifier, so
+  it installs over the owner's viewer whatever identifier it is built with
+  (tauri-cli 2.12.1's template, read 2026-12-05). Uninstalling it then removes
+  the viewer's *Open with* entries and, if asked to delete application data,
+  the folder with its settings, session and themes. On the PC, test an
+  installer in Windows Sandbox. The Windows VM may take the install.
 - **Git Bash collapses a leading `\\` in an argument**, so a UNC path passed
   to a second instance on the command line arrives mangled. Launch a second
   instance naming a UNC path with `second.ps1` instead.
