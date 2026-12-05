@@ -88,5 +88,7 @@ when things move, and git already keeps it.
 - No lists of past releases, no incident stories, no PR or issue numbers from this repo, no pointers into
   `docs/archive/`.
 - Give a rule's reason in general words.
+- An incident stays, as written, where it is the only reason a rule gives: it is what was observed, and that does
+  not go stale.
 - A measured fact keeps its stamp (the date, OS and version it was measured on), so a reader knows when to
   re-check it.
