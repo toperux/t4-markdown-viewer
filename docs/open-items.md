@@ -211,25 +211,6 @@ The next two came out of the session-restore walks (`archive/plans/session-resto
   the launcher keeps in `OWD`. Needs a plan of its own. Reopen at the next change to how the
   AppImage starts, or on a report.
 
-- [ ] **The description-list size guard may no longer be needed, and its comments describe the
-  old comrak** (added 2026-11-30, `archive/plans/comrak-1.2-and-tauri-patches.md`, triage).
-  `MAX_DETAILS` in `render.rs` was made to bound a reparse cost in comrak before 1.2. Measured on
-  1.2.0 with description lists forced on, in a debug build: 20,000 details in one list took 108
-  to 157 ms and 80,000 took 431 to 633 ms, four times the input for four times the time. So what
-  the guard was made for is gone. `details()` does not count a line holding only `:` or `~`,
-  which 1.2 now reads as a details line, so such lines pass the guard; that costs nothing
-  measured. The guard and its comments were left as they are. Three comments describe the old
-  comrak: the one above the two limits, and the doc comments of `details` and of the test
-  `a_description_list_past_the_limit_reads_as_text`. Apart from that, the comment above the
-  limits says "About a third of a second each at the limit", which matches neither version: the
-  table at the padding limit took about a sixth of a second in an optimised build, and 5,000
-  details 44 ms in a debug build. Also from the change review: the test
-  `table_cost_never_undercounts_padding` would not count a padded row that ends in trailing
-  whitespace; a weakness of the test, the guard itself was read not to undercount.
-  Measured again on 1.3.0 in an optimised build, guard off: 5,000 terms took 6 to 8 ms and 320,000
-  took 619 to 644 ms, still in step with size. Ruled 2026-12-15: remove the guard, as a change with
-  its own plan, which first times a large list in the window.
-
 - [ ] **On macOS, the folder watcher takes longer to re-aim under `notify` 9** (added 2026-11-30,
   `archive/plans/notify-9.md`, triage). Each expand or collapse in the sidebar builds the folder
   watcher anew (`set_watch`). On the Mac (macOS 26.7.1) with 41 folders watched, that took up to 48
@@ -925,3 +906,14 @@ as it is found.
   since `e01e838`. The action's own definition did not change, and `checks.yml` passed on the same
   pin on all three platforms.
   *Accepted 2026-12-15. The next Release dry run or tag closes this.*
+- [ ] **A very long definition list was not timed in the app's window** (added 2026-12-15,
+  `archive/plans/remove-description-list-guard.md`, triage). Since `eed996d` one of any length is
+  laid out as a list. In headless Edge with `base.css`, 599,000 terms (4 MB) took 4.4 s to lay out,
+  against 9.9 s for 4 MB of bullets and 5.4 s for 4 MB of paragraphs, which the app already showed.
+  WebKit's layout was not measured.
+  *Accepted 2026-12-15. Reopen on a report of a large definition list that is slow or stuck.*
+- [ ] **A test of the table guard misses one kind of padded row** (added 2026-12-15,
+  `archive/plans/remove-description-list-guard.md`, triage; first noted 2026-11-30).
+  `table_cost_never_undercounts_padding` would not count a padded row that ends in trailing
+  whitespace. A weakness of the test: the guard itself was read not to undercount.
+  *Accepted 2026-12-15. Reopen when `table_cost` or that test is next changed.*

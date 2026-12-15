@@ -1024,6 +1024,29 @@ still to do. Same sections as there; a newly closed item goes at the end of its 
   `.claude/skills/drive-app/gotchas.md`, which has a contents list; `SKILL.md` is 12,381
   characters and keeps the four rules that must survive. Its tokens are still not counted: at
   that size it is reasoned to fit, not measured.*
+- [x] **The description-list size guard may no longer be needed, and its comments describe the
+  old comrak** (added 2026-11-30, `archive/plans/comrak-1.2-and-tauri-patches.md`, triage).
+  `MAX_DETAILS` in `render.rs` was made to bound a reparse cost in comrak before 1.2. Measured on
+  1.2.0 with description lists forced on, in a debug build: 20,000 details in one list took 108
+  to 157 ms and 80,000 took 431 to 633 ms, four times the input for four times the time. So what
+  the guard was made for is gone. `details()` does not count a line holding only `:` or `~`,
+  which 1.2 now reads as a details line, so such lines pass the guard; that costs nothing
+  measured. The guard and its comments were left as they are. Three comments describe the old
+  comrak: the one above the two limits, and the doc comments of `details` and of the test
+  `a_description_list_past_the_limit_reads_as_text`. Apart from that, the comment above the
+  limits says "About a third of a second each at the limit", which matches neither version: the
+  table at the padding limit took about a sixth of a second in an optimised build, and 5,000
+  details 44 ms in a debug build. Also from the change review: the test
+  `table_cost_never_undercounts_padding` would not count a padded row that ends in trailing
+  whitespace; a weakness of the test, the guard itself was read not to undercount.
+  Measured again on 1.3.0 in an optimised build, guard off: 5,000 terms took 6 to 8 ms and 320,000
+  took 619 to 644 ms, still in step with size. Ruled 2026-12-15: remove the guard, as a change with
+  its own plan, which first times a large list in the window.
+  *Closed 2026-12-15: the guard is gone (`eed996d`,
+  `archive/plans/remove-description-list-guard.md`). The slowness ended in comrak 0.56, not 1.2:
+  20,000 terms took 38 s on 0.55.0 and 0.14 s on 0.56.0, in debug builds. The list was timed in
+  headless Edge, not in the window, by the owner's ruling. The weakness of the table test has its own
+  entry under* Accepted limits *in `open-items.md`.*
 
 ## Needs a Mac, a Dependabot run, or an older build
 
