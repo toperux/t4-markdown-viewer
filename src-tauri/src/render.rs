@@ -25,11 +25,9 @@ pub const MAX_HTML_BYTES: usize = 64 * 1024 * 1024;
 pub const TOO_MUCH: &str =
     "This document is too much to show: rendered, it comes to more than 64 MB.";
 
-/// Past these, a document is parsed without tables or description lists and
-/// those lines read as text — see `table_cost` and `details`. About a third of
-/// a second each at the limit.
+/// Past this, a document is parsed without tables and those lines read as text
+/// — see `table_cost`. About a sixth of a second at the limit, optimised.
 const MAX_TABLE_PADDING: usize = 500_000;
-const MAX_DETAILS: usize = 5_000;
 
 /// The options every parse of `md` uses — the render, `toggle_task` and
 /// `section` alike — so the line the page sends back is read against the
@@ -42,7 +40,7 @@ fn options(md: &str) -> Options<'static> {
     o.extension.tasklist = true;
     o.extension.autolink = true;
     o.extension.footnotes = true;
-    o.extension.description_lists = details(md) <= MAX_DETAILS;
+    o.extension.description_lists = true;
     // comrak's own heading ids go behind the same prefix our `HeadingIds`
     // writes, so the two render byte for byte alike (see
     // `repeated_headings_get_comraks_ids_quickly`). The href stays the bare
@@ -109,17 +107,6 @@ fn row_cells(line: &str) -> usize {
     let lead = usize::from(line.starts_with('|'));
     let tail = usize::from(!line.trim_end_matches([' ', '\t']).ends_with('|'));
     (pipes + tail).saturating_sub(lead).max(1)
-}
-
-/// Lines that could open a description's details: `:` or `~` then a space or
-/// tab, once quote markers and indentation are off.
-fn details(md: &str) -> usize {
-    lines(md)
-        .filter(|l| {
-            let body = l.trim_start_matches([' ', '\t', '>']).as_bytes();
-            matches!(body, [b':' | b'~', b' ' | b'\t', ..])
-        })
-        .count()
 }
 
 /// comrak's heading ids, made in linear time. Its own anchorizer tries `-1`,
@@ -1261,13 +1248,14 @@ fn main() {}
         assert!(t.elapsed().as_secs() < 5, "{:?}", t.elapsed());
     }
 
-    /// Blank-line-separated terms made comrak reparse the whole list for each
-    /// one; past `MAX_DETAILS` the lines read as text.
+    /// A long description list is a list, parsed in linear time. comrak must not
+    /// reparse the whole list for each term after a blank line.
     #[test]
-    fn a_description_list_past_the_limit_reads_as_text() {
-        assert!(render("T\n: d\n").contains("<dl"));
-        let md = "T\n: d\n\n".repeat(MAX_DETAILS + 1);
-        assert!(!render(&md).contains("<dl"));
+    fn a_long_description_list_renders_quickly() {
+        let t = std::time::Instant::now();
+        let html = render(&"T\n: d\n\n".repeat(20_000));
+        assert_eq!(html.matches("<dt").count(), 20_000);
+        assert!(t.elapsed().as_secs() < 5, "{:?}", t.elapsed());
     }
 
     /// Markdown gets the ceiling JSON has: `[^1]` comes to ~80 times its size.
