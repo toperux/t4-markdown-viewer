@@ -1175,33 +1175,29 @@ fn main() {}
     }
 
     /// The estimate may overcharge, never undercharge: each of these tables
-    /// is padded by comrak, through a quote, a list, CRLF, a bare CR and
-    /// escaped pipes.
+    /// is padded by comrak, through a quote, a list, CRLF, a bare CR, escaped
+    /// pipes and a closing pipe.
     #[test]
     fn table_cost_never_undercounts_padding() {
-        for md in [
-            "|a|b|c|\n|-|-|-|\nx\n|y\n",
-            "|a|b|c|\r\n|-|-|-|\r\nx\r\n",
-            "|a|b|c|\r|-|-|-|\rx\r",
-            "> |a|b|c|\n> |-|-|-|\n> x\n",
-            "- i\n\n  |a|b|c|\n  |-|-|-|\n  x\n",
-            "a|b|c\n-|-|-\n\\|\\|x\n\\\\|\\\\|x\n",
+        // Each with how many cells it writes itself, the header's included.
+        for (md, written) in [
+            ("|a|b|c|\n|-|-|-|\nx\n|y\n", 5),
+            ("|a|b|c|\r\n|-|-|-|\r\nx\r\n", 4),
+            ("|a|b|c|\r|-|-|-|\rx\r", 4),
+            ("> |a|b|c|\n> |-|-|-|\n> x\n", 4),
+            ("- i\n\n  |a|b|c|\n  |-|-|-|\n  x\n", 4),
+            ("a|b|c\n-|-|-\n\\|\\|x\n\\\\|\\\\|x\n", 7),
+            ("|a|b|c|\n|-|-|-|\n|x|\n", 4),
+            ("|a|b|c|\n|-|-|-|\n|x| \t\n", 4),
         ] {
             let arena = Arena::new();
             let root = parse_document(&arena, md, &options(md));
-            let padded = root
+            let cells = root
                 .descendants()
-                .filter(|n| {
-                    let d = n.data.borrow();
-                    // A padded cell starts past the end of its row.
-                    matches!(d.value, NodeValue::TableCell)
-                        && n.first_child().is_none()
-                        && n.parent().is_some_and(|row| {
-                            d.sourcepos.start.column > row.data.borrow().sourcepos.end.column
-                        })
-                })
+                .filter(|n| matches!(n.data.borrow().value, NodeValue::TableCell))
                 .count();
-            assert!(padded > 0, "{md:?} is not a padded table");
+            assert!(cells > written, "{md:?} is not a padded table");
+            let padded = cells - written;
             assert!(
                 table_cost(md) >= padded,
                 "{md:?}: {padded} padded, charged {}",
