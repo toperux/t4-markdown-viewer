@@ -901,19 +901,9 @@ as it is found.
   *Accepted 2026-12-04. The next Windows walk of any change drags a tab from one window onto
   another, which closes this. Reopen sooner on a report from Windows of a tab dropped on another
   window opening in a window of its own.*
-- [ ] **The Release workflow has not run on the newer `rust-toolchain` pin** (added 2026-12-15,
-  `archive/plans/dependabot-prs-34-35.md`, triage). `release.yml` uses `d915a31` in its `build` job
-  since `e01e838`. The action's own definition did not change, and `checks.yml` passed on the same
-  pin on all three platforms.
-  *Accepted 2026-12-15. The next Release dry run or tag closes this.*
 - [ ] **A very long definition list was not timed in the app's window** (added 2026-12-15,
   `archive/plans/remove-description-list-guard.md`, triage). Since `eed996d` one of any length is
   laid out as a list. In headless Edge with `base.css`, 599,000 terms (4 MB) took 4.4 s to lay out,
   against 9.9 s for 4 MB of bullets and 5.4 s for 4 MB of paragraphs, which the app already showed.
   WebKit's layout was not measured.
   *Accepted 2026-12-15. Reopen on a report of a large definition list that is slow or stuck.*
-- [ ] **A test of the table guard misses one kind of padded row** (added 2026-12-15,
-  `archive/plans/remove-description-list-guard.md`, triage; first noted 2026-11-30).
-  `table_cost_never_undercounts_padding` would not count a padded row that ends in trailing
-  whitespace. A weakness of the test: the guard itself was read not to undercount.
-  *Accepted 2026-12-15. Reopen when `table_cost` or that test is next changed.*

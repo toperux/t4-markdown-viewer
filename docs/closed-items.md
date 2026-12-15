@@ -2112,3 +2112,19 @@ tooling; listed so nobody rediscovers them.
   parsing of link definitions with colliding hashes was not measured.
   *Kept 2026-12-15: the HTML is the same but for the entry above, the Windows calls `dirs-sys` makes
   are declared the same, and CI passed on all three platforms.*
+- [x] **The Release workflow has not run on the newer `rust-toolchain` pin** (added 2026-12-15,
+  `archive/plans/dependabot-prs-34-35.md`, triage). `release.yml` uses `d915a31` in its `build` job
+  since `e01e838`. The action's own definition did not change, and `checks.yml` passed on the same
+  pin on all three platforms.
+  *Accepted 2026-12-15. The next Release dry run or tag closes this.*
+  *Closed 2026-12-16: Release dry run 49587175747 on `0ddf6e1` passed on Windows, macOS and Ubuntu
+  with the new pin, signing and the publish rehearsal included.*
+- [x] **A test of the table guard misses one kind of padded row** (added 2026-12-15,
+  `archive/plans/remove-description-list-guard.md`, triage; first noted 2026-11-30).
+  `table_cost_never_undercounts_padding` would not count a padded row that ends in trailing
+  whitespace. A weakness of the test: the guard itself was read not to undercount.
+  *Accepted 2026-12-15. Reopen when `table_cost` or that test is next changed.*
+  *Closed 2026-12-16: fixed in `c3602d4`. The cause was a closing pipe, not the whitespace: the test
+  found padded cells by position, which missed every short row that ends in `|`. It now takes the
+  cells a sample writes from comrak's total, and has two samples with a closing pipe. The guard
+  undercounts none of them.*
