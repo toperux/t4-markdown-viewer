@@ -225,9 +225,10 @@ The next two came out of the session-restore walks (`archive/plans/session-resto
   table at the padding limit took about a sixth of a second in an optimised build, and 5,000
   details 44 ms in a debug build. Also from the change review: the test
   `table_cost_never_undercounts_padding` would not count a padded row that ends in trailing
-  whitespace; a weakness of the test, the guard itself was read not to undercount. When
-  reopened the choice is to remove the guard or keep it and correct the comments. Reopen when
-  the limits in `render.rs` are next touched, or at the next comrak bump.
+  whitespace; a weakness of the test, the guard itself was read not to undercount.
+  Measured again on 1.3.0 in an optimised build, guard off: 5,000 terms took 6 to 8 ms and 320,000
+  took 619 to 644 ms, still in step with size. Ruled 2026-12-15: remove the guard, as a change with
+  its own plan, which first times a large list in the window.
 
 - [ ] **On macOS, the folder watcher takes longer to re-aim under `notify` 9** (added 2026-11-30,
   `archive/plans/notify-9.md`, triage). Each expand or collapse in the sidebar builds the folder
@@ -919,3 +920,8 @@ as it is found.
   *Accepted 2026-12-04. The next Windows walk of any change drags a tab from one window onto
   another, which closes this. Reopen sooner on a report from Windows of a tab dropped on another
   window opening in a window of its own.*
+- [ ] **The Release workflow has not run on the newer `rust-toolchain` pin** (added 2026-12-15,
+  `archive/plans/dependabot-prs-34-35.md`, triage). `release.yml` uses `d915a31` in its `build` job
+  since `e01e838`. The action's own definition did not change, and `checks.yml` passed on the same
+  pin on all three platforms.
+  *Accepted 2026-12-15. The next Release dry run or tag closes this.*

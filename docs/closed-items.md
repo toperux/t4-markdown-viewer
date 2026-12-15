@@ -2077,3 +2077,15 @@ tooling; listed so nobody rediscovers them.
   The figure and its date are in the entry above on the file's tokens.
   *Kept 2026-12-05: the reviewer judged it acceptable, and a stamp would cost another edit and
   review pass.*
+- [x] **comrak 1.3.0 renders two edge cases differently** (2026-12-15, Dependabot's bump from 1.2.0,
+  `176896f`, `archive/plans/dependabot-prs-34-35.md`). A list marker as the very last thing in a
+  file, with no line ending after it (`1.` or `2)`), is an empty list item, where it was text. And
+  `&#xE000;` gives that character, where it gave U+FFFD. Nothing else differed over 1,982 Markdown
+  files and about 5.3 million generated documents.
+  *Kept 2026-12-15: both are fixes in comrak.*
+- [x] **comrak 1.3.0 and `serde_json` 1.0.157 landed without a walk** (2026-12-15, `176896f`,
+  `archive/plans/dependabot-prs-34-35.md`). The bump also moves `dirs-sys` to `windows-sys` 0.101.
+  The app was not run in a window on it; on macOS and Linux only CI's tests ran. comrak's faster
+  parsing of link definitions with colliding hashes was not measured.
+  *Kept 2026-12-15: the HTML is the same but for the entry above, the Windows calls `dirs-sys` makes
+  are declared the same, and CI passed on all three platforms.*
