@@ -229,6 +229,11 @@ The next two came out of the session-restore walks (`archive/plans/session-resto
   under 8.2.2 or 9.0.0. Reopen on a report of a sidebar or a document left stale after a large
   change, such as a branch switch, or at the next `notify` bump.
 
+- [ ] **PowerShell and batch code gets no colours** (added 2026-12-17,
+  `archive/plans/libron-0.33-and-highlight-11.13.md`, the walk). The bundled `highlight.min.js` has
+  36 languages and these are not among them; it was the same before 11.13.0. A fix to start from:
+  ship the two language files beside it. Reopen at the next highlight.js bump, or on a request.
+
 ## Accepted limits
 
 Not bugs to fix; here so nobody rediscovers them. A limit the owner keeps with a reopen
@@ -890,20 +895,22 @@ as it is found.
   It has passed three CI runs on each platform and six runs on the owner's PC.
   *Accepted 2026-11-30. Reopen on its first failure in CI that no change explains; loosening or
   dropping it is then the owner's call.*
-- [ ] **A tab dragged between two windows is unwalked under `windows-sys` 0.101** (added 2026-12-04,
-  `archive/plans/dependabot-prs-31-33.md`, triage and the review after it). Only `hwnd_at` uses the
-  crate, to find the window under the cursor when a tab is dropped; an answer of no window tears the
-  tab off into a window of its own. The four declarations it uses (`POINT`, `WindowFromPoint`,
-  `GetAncestor`, `GA_ROOT`) are unchanged in library, ABI, types and value between the registry
-  sources of 0.61.2 and 0.101.0, and the `#[link]` attribute is the same on x86_64. The gates passed
-  on Windows, CI on all three platforms, and Release dry run 47275646549 built it on Windows. The
-  app was not run on it.
-  *Accepted 2026-12-04. The next Windows walk of any change drags a tab from one window onto
-  another, which closes this. Reopen sooner on a report from Windows of a tab dropped on another
-  window opening in a window of its own.*
 - [ ] **A very long definition list was not timed in the app's window** (added 2026-12-15,
   `archive/plans/remove-description-list-guard.md`, triage). Since `eed996d` one of any length is
   laid out as a list. In headless Edge with `base.css`, 599,000 terms (4 MB) took 4.4 s to lay out,
   against 9.9 s for 4 MB of bullets and 5.4 s for 4 MB of paragraphs, which the app already showed.
   WebKit's layout was not measured.
   *Accepted 2026-12-15. Reopen on a report of a large definition list that is slow or stuck.*
+- [ ] **One very long word in Java code is slow to colour** (added 2026-12-17,
+  `archive/plans/libron-0.33-and-highlight-11.13.md`, triage). 100 KB of one unbroken word marked as
+  Java takes highlight.js 19 s, in 11.12.0 and in 11.13.0 (measured in Node).
+  *Accepted 2026-12-17. Reopen at the next highlight.js bump.*
+- [ ] **A command can still break after a hyphen where two colours meet** (added 2026-12-17, same
+  plan, triage). `holdHyphens` in `app.js` works within one colour, so `name-$VERSION` can break
+  after `name-`. In headless Edge, 40 places in 493 shell blocks; 140 with highlight.js 11.12.0.
+  *Accepted 2026-12-17. Reopen when `holdHyphens` next changes, or on a report.*
+- [ ] **highlight.js 11.13.0 and Libron v0.33 were not run on a Mac or on live Wayland** (added
+  2026-12-17, same plan, triage). Walked on Windows 11 and on Ubuntu 26.04 under Xvfb (WebKitGTK
+  2.52.6). On macOS only CI ran.
+  *Accepted 2026-12-17. Reopen on a report of code without colours, or of text that looks wrong in
+  Libron.*
