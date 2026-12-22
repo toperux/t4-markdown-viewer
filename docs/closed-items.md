@@ -441,6 +441,10 @@ still to do. Same sections as there; a newly closed item goes at the end of its 
   *2026-12-04: the trigger fired with `action-gh-release` 3.0.5 (`1d41605`). Dry run 47275646549 on
   `50bae7f` passed: the new action made the draft, and the run checked it against `dist/` and
   deleted it (`archive/plans/dependabot-prs-31-33.md`).*
+  *2026-12-22: the trigger fired with `action-gh-release` 3.0.6 (`2ee1f48`). Dry run 50990987775 on
+  `2ee1f48` passed: the new action made the draft, and the run checked it against `dist/` and
+  deleted it (`archive/plans/dependabot-prs-36-37.md`). Publishing itself first runs on the next
+  tag, as with every dry run.*
 - [x] **#47: each `more` click re-reflows a one-line JSON file, up to 8× its size, per click.**
   Memory, not just time. Reopen on an out-of-memory report; N concurrent clicks hold N copies
   at once.
@@ -2149,3 +2153,25 @@ tooling; listed so nobody rediscovers them.
   window opening in a window of its own.*
   *Closed 2026-12-17: on the Windows VM (Windows 11 26H2, WebView2 159, `be87390`) a tab dragged with
   the real mouse from one window onto another landed there, and no third window opened.*
+- [x] **comrak 1.4.0 renders five edge cases differently** (2026-12-22, Dependabot's bump from
+  1.3.0, `20d0768`, `archive/plans/dependabot-prs-36-37.md`). A code fence left open at the very end
+  of a file, with no line ending after it, gets one. A NUL beside an emphasis or strikethrough mark
+  counts as the replacement character. Front matter ends at the first `---` line after the opening
+  one, even the very next line, and either `---` line may end in spaces or tabs. A title on the line
+  below a link definition's address, with text after it, is no longer the title. A link is no longer
+  made inside a link. Nothing else differed over 1,981 Markdown files and about 5.65 million
+  generated documents.
+  *Kept 2026-12-22: all five are fixes in comrak.*
+- [x] **comrak 1.4.0 and `serde` 1.0.230 landed without a walk** (2026-12-22, `20d0768`,
+  `archive/plans/dependabot-prs-36-37.md`). The app was not run in a window on them; on macOS and
+  Linux only CI's tests ran. The serde change was read from its source diff, not measured.
+  *Kept 2026-12-22: the HTML is the same but for the entry above, the serde diff changes nothing
+  that is written or read, and CI passed on all three platforms.*
+- [x] **Why `serde` 1.0.229 was yanked is not known** (2026-12-22, same plan). `main` and the
+  released 1.9.7 locked it; it was yanked on crates.io on 2026-12-08 with no message, and the
+  maintainer gave no reason. No Dependabot alert was open; no other advisory list was searched.
+  *Kept 2026-12-22: `main` holds 1.0.230 since `20d0768`.*
+- [x] **The lockfile and built bundle of `action-gh-release` 3.0.6 were not read** (2026-12-22,
+  `2ee1f48`, same plan). Of its runtime dependencies `glob` moved from 14 to 15.
+  *Kept 2026-12-22: Release dry run 50990987775 on `2ee1f48` ran the bundle, and its draft's files
+  matched `dist/`.*

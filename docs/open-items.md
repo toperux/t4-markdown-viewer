@@ -914,3 +914,10 @@ as it is found.
   2.52.6). On macOS only CI ran.
   *Accepted 2026-12-17. Reopen on a report of code without colours, or of text that looks wrong in
   Libron.*
+- [ ] **A document that opens with a `---` rule loses its first lines** (added 2026-12-22,
+  `archive/plans/dependabot-prs-36-37.md`, triage). Everything down to the next `---` line is read
+  as front matter and hidden: a rule, a paragraph, a rule and a second paragraph show only the
+  second paragraph (measured on comrak 1.3.0 and 1.4.0). Since 1.4.0 either line may end in spaces
+  or tabs, the two may have nothing between them (two rules before), and the hiding stops at the
+  first `---` line after the opening one.
+  *Accepted 2026-12-22. Reopen on a report of a document whose opening lines are missing.*
