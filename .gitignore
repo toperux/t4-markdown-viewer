@@ -3,3 +3,4 @@
 *.pdb
 /examples/exclude/
 /graphify-out/
+/.claude/worktrees/
