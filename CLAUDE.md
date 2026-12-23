@@ -12,19 +12,26 @@ and 3 for a named change. Never assume the waiver.
    - When a finding needs a decision, ask the owner at once, not at the end of the loop, so the next pass reviews
      the answer.
    - Any change to the plan means another review pass: a fix, an answer to a question, or an edit by the owner.
+   - At least one pass is by a reader who did not write the plan. Checking the plan's counts and anchors
+     yourself is not a pass. Report the passes to the owner as a table: who read, and what each found.
 4. **Execute, only on the owner's go.** A final plan is not a go. Ask first, and never start on your own. Commit
-   the work locally.
+   the work locally, on `main`: no feature branch, even for a plan with several tasks. Related commits are
+   squashed there at step 7.
 5. **Change review loop.** Review the changes, fix the findings, and review again. Repeat until a pass finds no
    issues.
    - When a finding needs a decision, ask the owner at once, as in step 3.
-   - Collect every finding that was skipped, and every limit to propose for acceptance. At the end of the loop,
-     show the list to the owner.
+   - Collect every finding that was skipped, every question the review left unverified, and every limit to
+     propose for acceptance. At the end of the loop, show the list to the owner.
 6. **Triage, one item at a time with the owner.** For each item the owner decides one of:
    - **Fix it.** It goes through another fix → review loop (step 5).
    - **Defer it.** Add an unticked entry to `docs/open-items.md` under `## Deferred`, with a reopen trigger.
    - **Accept it.** With a reopen trigger, it's an open accepted item: `docs/open-items.md` → `## Accepted
      limits`. With none, it's a closed accepted item kept for reference: `docs/closed-items.md` → `## Accepted
      limits`.
+
+   Items whose ruling is obvious (an accept or a defer with no real alternative) may go to the owner in one
+   message, one line each with the ruling and its reason, for a single go. That line stands in for the full
+   explanation *Decisions* asks for. The owner names any to discuss, and those are then taken one at a time.
 7. **Package.** Only once the review-fix loops are done, squash related commits into logical ones for the push or
    PR.
    - Rehearse the squash in a throwaway worktree first, and check that the final tree is identical before moving
