@@ -237,7 +237,7 @@ The next two came out of the session-restore walks (`archive/plans/session-resto
 - [ ] **Five claims in the skills were not seen first-hand** (added 2026-12-23, the review of the
   session-notes sweep). Each came from a session note or from reading docs, and none could be
   measured during the review. Tick each when it is seen, and correct the text if it differs.
-  - [ ] The push to `main` prints `remote: - Changes must be made through a pull request.`
+  - [x] The push to `main` prints `remote: - Changes must be made through a pull request.`
     (release skill, step 6). Reopen at the next push to `main`.
   - [ ] A waiting Release run lists `signing` with `current_user_can_approve` true (release skill,
     *Signing*; the field is in GitHub's REST docs, read 2026-12-23). Reopen at the next Release
