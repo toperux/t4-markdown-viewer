@@ -11,7 +11,8 @@ on and talking Chrome DevTools Protocol to it. That is Windows; on Linux,
 follow `linux.md` in this folder instead for steps 1, 2, 4 and 5, and on macOS
 `macos.md` — step 3 and the page-level gotchas in `gotchas.md` (JSON
 documents, keyboard scrolling, `#content`, `state.themes`, timing a render,
-one call at a time) apply to all three.
+one call at a time) apply to all three. To have a walk run on another
+machine from the owner's PC, see `walks.md`.
 
 Last walked, native dialogs apart, on Windows 11 26H2 (build 26300) with
 WebView2 158 against 1.9.4. Older gotchas' versions were not recorded.
@@ -58,9 +59,9 @@ it. Copy it here if a later run will want it.
 - **On Windows, drive the app on the Windows VM, not the owner's PC.** The
   owner works on the PC, and a walk pops up windows, takes focus and touches
   app data. Send the walk to the VM's Remote Control session
-  (`md-viewer-win` in `ListAgents`) with a self-contained brief. Builds,
-  `cargo test` and other gates that open no window still run on the PC. Ask
-  before driving any UI on the PC.
+  (`md-viewer-win` in `ListAgents`) with a self-contained brief (see
+  `walks.md` in this folder). Builds, `cargo test` and other gates that open
+  no window still run on the PC. Ask before driving any UI on the PC.
 - **Leave the user's viewer open; rename the debug build instead.**
   Single-instance locks on the app identifier (`{identifier}-sim`), so a debug
   exe built from `tauri.conf.json` as-is hands its argv to the installed app

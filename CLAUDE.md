@@ -31,7 +31,9 @@ and 3 for a named change. Never assume the waiver.
      the branch.
    - **Ask explicitly before every push, PR (opening or merging one), tag and release, before approving a
      deployment, and before deleting a branch, tag or release, local or remote.** Never do any of them on your
-     own. A go on the task is not a go to push; each needs the owner's go-ahead at that moment.
+     own. A go on the task is not a go to push; each needs the owner's go-ahead at that moment. The one
+     exception is a `walk/*` temp branch that carries unpushed work to a peer session for a walk: push it, and
+     delete it once the walks are done, without asking.
 
 ## Commit messages
 
@@ -63,7 +65,7 @@ report for that step or review pass. If unsure whether it's obvious, ask.
 
 These stay with the owner however obvious they look: skipped findings, accepted limits and deferrals (step 6
 triage), and every push, PR (opened or merged), tag, release and deployment approval, and every delete of a
-branch, tag or release (step 7).
+branch, tag or release (step 7, apart from its `walk/*` exception).
 
 Explain each decision so it can be made without digging, even by someone who has been away from the work:
 
