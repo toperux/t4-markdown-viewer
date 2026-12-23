@@ -33,7 +33,8 @@ v1.3.0 shipping an installer named 1.2.0, which the updater then refuses.
    commit. Check `git status` is otherwise clean. Checks nothing else
    makes:
    - **Dependabot pull requests** (`gh pr list --author app/dependabot`).
-     Before merging one, read its diff (`gh pr diff <n>`). Every changed line
+     Before merging one, note its head commit (`gh pr view <n> --json
+     headRefOid`) and read its diff (`gh pr diff <n>`). Every changed line
      should be a version, pin or checksum, and nothing should change outside
      those. Then check where each new version comes from:
      - **An action's new pin** is a commit on the action's upstream default
@@ -48,9 +49,18 @@ v1.3.0 shipping an installer named 1.2.0, which the updater then refuses.
        `registry+https://github.com/rust-lang/crates.io-index` as its
        `source`.
 
-     Merge with `gh pr merge <n> --rebase`, which keeps Dependabot's `ci:` or
-     `chore:` subject (`.github/dependabot.yml`), so the bump stays off the
-     release page. A bump that needs changes of its own is redone locally
+     Merge only once `gh pr checks <n>` shows every check passed: the branch
+     ruleset requires none (read 2026-12-23), so the merge goes through
+     whatever they say. Merge with
+     `gh pr merge <n> --rebase --admin --match-head-commit <sha>`.
+     `--rebase` keeps Dependabot's `ci:` or `chore:` subject
+     (`.github/dependabot.yml`), so the bump stays off the release page.
+     `--admin` is needed because that ruleset asks for an approving review
+     and nobody else reviews here. `--match-head-commit` refuses the
+     merge if the PR's head is no longer the commit whose diff was read. When
+     two PRs touch the same file, merging the first can make Dependabot rebase
+     the second and change its diff: note its new head and read the diff again.
+     A bump that needs changes of its own is redone locally
      instead, as a `chore:` or `ci:` commit naming the PR. For a Cargo bump
      redone locally, edit `src-tauri/Cargo.toml` and run
      `cargo update -p <crate> --precise <version>` in `src-tauri` of a
@@ -126,7 +136,9 @@ v1.3.0 shipping an installer named 1.2.0, which the updater then refuses.
    built from the feature commits' subject lines, not from here.>
    ```
 
-6. **Tag and push:**
+6. **Tag and push.** Ask three numbered questions in one turn: the release
+   title (see *Release notes*), the go for the tag and the two pushes, and the
+   signing approval by CLI (see *Signing*). Then, on a yes to the first two:
 
    ```sh
    git tag v1.3.0
@@ -137,8 +149,17 @@ v1.3.0 shipping an installer named 1.2.0, which the updater then refuses.
    Push the branch before the tag, or CI builds a commit GitHub does not have.
    The release does not depend on that run: it runs the same checks itself, at
    the tagged commit, and publishes nothing unless they pass.
-7. **Approve the build.** The run waits at the three build legs until the owner
-   approves the `signing` environment (see *Signing*).
+
+   The push to main prints `remote: - Changes must be made through a pull
+   request.` and still lands. The branch ruleset requires pull requests, and
+   the owner, as admin, bypasses it by design (ruleset read 2026-12-23). Read
+   the ref line (`<old>..<new>  main -> main`, no leading `!`), or check that
+   `git rev-list --left-right --count origin/main...main` prints two zeros,
+   and don't report the notice as a problem.
+7. **Approve the build.** The run waits at the three build legs until the
+   `signing` environment is approved: by CLI if the owner said yes at step 6,
+   otherwise by the owner (see *Signing*). Once the release is published, check
+   its title (see *Release notes*).
 8. **Tick first runs.** If `docs/open-items.md` has a *First runs* section, tick
    every sub-item this release (or the push before it) proved, with the run id,
    and move the item to `closed-items.md` once all are ticked. Commit as `docs:`.
@@ -167,6 +188,19 @@ So the subject line of each feature commit *is* the release note. Write it for
 the person reading the release page. The commit body is for whoever runs `git
 log` — it does not reach the page.
 
+The title should name the release's most significant change, and the newest
+subject is often a minor fix. Before tagging, list the subjects the range
+will give, show the owner the title in full (`vX.Y.Z — <subject>`, with the
+most significant subject) and get their yes to it. Rank by data loss or hangs
+prevented first, then new capability, then polish; a change whose own subject
+calls it invisible is never the title. After the publish, if the title is
+another subject, retitle to the one agreed; that yes covers the edit:
+`gh release edit vX.Y.Z --title "vX.Y.Z — <subject>"`. That keeps the
+`tag — subject` form and leaves the notes, the tag and the assets alone. A
+range with no unprefixed subject gets the bare tag as its title: agree a
+plain description with the owner instead, such as
+`vX.Y.Z — Dependency updates`.
+
 Install instructions are not on the release page. They are in the README, which
 is one place to correct rather than one per release.
 
@@ -189,6 +223,15 @@ meet the compile: *Build the app* (`cargo tauri build --no-bundle`) runs every
 build script and proc-macro with no secrets in env; *Bundle and sign* (`cargo
 tauri bundle`) compiles nothing and holds the keys.
 
+Ask for the approval in the same turn as the go for the tag push or the
+dispatch, as its own numbered question ("1. Dispatch the dry run? 2. Approve
+signing for you by CLI once it waits?"), so the run does not sit on a click
+in the GitHub UI or on a later question. Approve only on a yes to that
+question: a go on the tag or the dispatch is not one. Check
+first that the one pending deployment is `signing` and that
+`current_user_can_approve` is true:
+`gh api repos/toperux/t4-markdown-viewer/actions/runs/<run id>/pending_deployments`.
+
 `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` sign the
 updater `.sig` files. Without them *Bundle and sign* errors rather than
 shipping a release no installed copy can accept. If it fails there, suspect
@@ -203,7 +246,10 @@ any change to the signing steps, run a `workflow_dispatch` packaging build and
 check the macOS leg passes: once a tag is public the only fix is re-running
 the job, never retagging, and re-running cannot fix a workflow bug. Rotating
 the certificate means updating the fingerprint in *Check the macOS signature*,
-which checks the bundle, the `.app.tar.gz` and the `.dmg`.
+which checks the bundle, the `.app.tar.gz` and the `.dmg`. An ad-hoc identity
+(`"signingIdentity": "-"`) is no substitute for the certificate: it differs
+on every build, so macOS would ask for the folder grants again after each
+update.
 
 `CERTUM_EMAIL` and `CERTUM_OTP` sign the Windows exe and installer with the
 Certum Open Source certificate in SimplySign's cloud, through `ssign`. Only the

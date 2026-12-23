@@ -31,9 +31,11 @@ and 3 for a named change. Never assume the waiver.
      the branch.
    - **Ask explicitly before every push, PR (opening or merging one), tag and release, before approving a
      deployment, and before deleting a branch, tag or release, local or remote.** Never do any of them on your
-     own. A go on the task is not a go to push; each needs the owner's go-ahead at that moment. The one
-     exception is a `walk/*` temp branch that carries unpushed work to a peer session for a walk: push it, and
-     delete it once the walks are done, without asking.
+     own. A go on the task is not a go to push; each needs the owner's go-ahead at that moment. Two
+     exceptions. A `walk/*` temp branch that carries unpushed work to a peer session for a walk is pushed, and
+     deleted once the walks are done, without asking. And for a Release run, the signing approval is asked for
+     in advance, with the go for its tag push or dispatch; for a tag, so is the yes to the release title, which
+     covers a later retitle (release skill, *Signing* and *Release notes*).
 
 ## Commit messages
 
