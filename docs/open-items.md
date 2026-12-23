@@ -234,6 +234,22 @@ The next two came out of the session-restore walks (`archive/plans/session-resto
   36 languages and these are not among them; it was the same before 11.13.0. A fix to start from:
   ship the two language files beside it. Reopen at the next highlight.js bump, or on a request.
 
+- [ ] **Five claims in the skills were not seen first-hand** (added 2026-12-23, the review of the
+  session-notes sweep). Each came from a session note or from reading docs, and none could be
+  measured during the review. Tick each when it is seen, and correct the text if it differs.
+  - [ ] The push to `main` prints `remote: - Changes must be made through a pull request.`
+    (release skill, step 6). Reopen at the next push to `main`.
+  - [ ] A waiting Release run lists `signing` with `current_user_can_approve` true (release skill,
+    *Signing*; the field is in GitHub's REST docs, read 2026-12-23). Reopen at the next Release
+    run.
+  - [ ] An ad-hoc identity makes macOS ask for the folder grants again after each update (release
+    skill, *Signing*). Reopen on a change to the macOS signing steps.
+  - [ ] The owner's worktree hook is the same on the VMs and the Mac (`drive-app/walks.md`; read
+    on the PC only). Reopen at the next walk whose brief needs a worktree.
+  - [ ] Merging one Dependabot PR makes Dependabot rebase another that touches the same file
+    (release skill, step 1; from GitHub's docs, read 2026-12-23). Reopen the next time two such
+    PRs are open.
+
 ## Accepted limits
 
 Not bugs to fix; here so nobody rediscovers them. A limit the owner keeps with a reopen
@@ -921,3 +937,8 @@ as it is found.
   or tabs, the two may have nothing between them (two rules before), and the hiding stops at the
   first `---` line after the opening one.
   *Accepted 2026-12-22. Reopen on a report of a document whose opening lines are missing.*
+- [ ] **The Rust rule's glob may miss `src-tauri/build.rs`** (added 2026-12-23, the review of the
+  session-notes sweep). `.claude/rules/rust.md` is scoped to `src-tauri/**/*.rs`. The Claude Code
+  docs (read 2026-12-23) show `**` at the start of a pattern, not in the middle, so whether it
+  matches zero folders is not known. `build.rs` is three lines and has changed once.
+  *Accepted 2026-12-23. Reopen at the next change to `build.rs`.*

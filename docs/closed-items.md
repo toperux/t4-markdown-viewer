@@ -2175,3 +2175,22 @@ tooling; listed so nobody rediscovers them.
   `2ee1f48`, same plan). Of its runtime dependencies `glob` moved from 14 to 15.
   *Kept 2026-12-22: Release dry run 50990987775 on `2ee1f48` ran the bundle, and its draft's files
   matched `dist/`.*
+- [x] **Nine wording points in the instruction files, kept as written** (2026-12-23, the review of
+  the session-notes sweep; the owner waived the plan file). Each is a reviewer's point about
+  `CLAUDE.md`, the skills or the rule file, listed so a later review does not raise it again.
+  - `CLAUDE.md` step 4 says "no feature branch" while step 7 says "for the push or PR".
+  - The two session names in `drive-app/walks.md` carry a date but no OS or version.
+  - The `squash-commits` skill has no rule for `docs:`, `ci:` or `chore:` commits, nor for a
+    follow-up to a fix that is itself unpushed.
+  - `CLAUDE.md` step 3 keeps the sentence "Checking the plan's counts and anchors yourself is not a
+    pass."
+  - The release-title ranking does not place an ordinary bug fix.
+  - The `squash-commits` skill names no folder for the throwaway worktree.
+  - `walks.md` says to search `docs/open-items.md` for `walk`, which matches many lines.
+  - The squash rehearsal runs its gates on a tip that step 2 has shown identical to the old HEAD,
+    and does not gate the commits in between.
+  - The release skill does not restate the ask before a Dependabot merge; `CLAUDE.md` step 7
+    covers it.
+
+  *Kept 2026-12-23: step 7's "or PR" still describes how Dependabot's work lands. The others are
+  wording with one sensible reading, or cases the owner's notes never covered.*
