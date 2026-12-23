@@ -93,8 +93,8 @@ sentence; don't assume it is remembered.
 
 ## Skill and instruction files
 
-`CLAUDE.md` and the files under `.claude/skills/` state rules and their reasons, not history. History goes stale
-when things move, and git already keeps it.
+`CLAUDE.md` and the files under `.claude/skills/` and `.claude/rules/` state rules and their reasons, not
+history. History goes stale when things move, and git already keeps it.
 
 - No lists of past releases, no incident stories, no PR or issue numbers from this repo, no pointers into
   `docs/archive/`.
