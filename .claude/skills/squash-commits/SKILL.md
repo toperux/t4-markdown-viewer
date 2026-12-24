@@ -27,8 +27,10 @@ what the release adds.
 ## The rehearsal
 
 1. Run the rebase in the throwaway worktree as
-   `git -c rerere.enabled=false rebase …`. Where rerere is on, a resolution
-   recorded by an earlier rebase can apply silently.
+   `git -c rerere.enabled=false rebase …`. Where rerere is on, the rebase
+   still stops at a conflict, but the file already holds the resolution an
+   earlier rebase recorded, with no markers and one output line to say so
+   (git 2.55.0, Windows, 2026-12-24).
 2. Compare the result with the branch: `git diff --quiet <new tip> <old HEAD>`
    exits 0 when the trees are identical.
 3. Run the gates in the worktree: the three cargo commands in
