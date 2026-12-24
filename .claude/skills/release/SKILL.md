@@ -64,10 +64,12 @@ v1.3.0 shipping an installer named 1.2.0, which the updater then refuses.
      instead, as a `chore:` or `ci:` commit naming the PR. For a Cargo bump
      redone locally, edit `src-tauri/Cargo.toml` and run
      `cargo update -p <crate> --precise <version>` in `src-tauri` of a
-     worktree outside the repo folder, then copy `Cargo.toml` and
-     `Cargo.lock` into the checkout together: an editor's Rust tooling
-     resolves a changed `Cargo.toml` by itself within seconds, and its
-     lockfile, though valid, can differ from the one that was reviewed. When
+     worktree outside the repo folder, under `<temp>/claude/` (the one such
+     place the owner's worktree hook allows; read on the PC 2026-12-24), then
+     copy `Cargo.toml` and `Cargo.lock` into the checkout together: an
+     editor's Rust tooling resolves a changed `Cargo.toml` by itself within
+     seconds, and its lockfile, though valid, can differ from the one that
+     was reviewed. When
      the lockfile holds more than one version of the crate, `-p <crate>`
      does not say which one to move: change the requirement and run `cargo
      update -w` instead, which adds what the new requirement needs and keeps
