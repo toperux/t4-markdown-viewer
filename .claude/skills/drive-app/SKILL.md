@@ -14,8 +14,9 @@ documents, keyboard scrolling, `#content`, `state.themes`, timing a render,
 one call at a time) apply to all three. To have a walk run on another
 machine from the owner's PC, see `walks.md`.
 
-Last walked, native dialogs apart, on Windows 11 26H2 (build 26300) with
-WebView2 158 against 1.9.4. Older gotchas' versions were not recorded.
+Stamped 2026-11-30 from that day's walks, native dialogs apart: Windows 11
+26H2 (build 26300), WebView2 158, app 1.9.4. Older gotchas' versions were
+not recorded.
 
 Sections: 1. Before launching · 2. Launch · 3. Drive · 4. Native dialogs ·
 5. Clean up · Other gotchas (two here; the rest are in `gotchas.md`).

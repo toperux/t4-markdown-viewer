@@ -102,6 +102,9 @@ v1.3.0 shipping an installer named 1.2.0, which the updater then refuses.
      last tag (`git diff <last tag> -- .github/workflows/release.yml`), run a
      dry run (below) first. Dependabot's pull requests run only `checks.yml`,
      so the dry run is the only place those run before a tag.
+   - **tauri-cli and the signing steps.** After a tauri-cli bump, or any
+     change to the signing steps, run a dry run (below) before the tag. The
+     reasons are under *Signing*.
 2. **Verify** — `cargo test --manifest-path src-tauri/Cargo.toml`. CI runs the
    same suite on all three platforms, so a failure here is a failure there. The
    release build does not run the tests itself; the Release workflow runs the
@@ -162,8 +165,9 @@ v1.3.0 shipping an installer named 1.2.0, which the updater then refuses.
    `signing` environment is approved: by CLI if the owner said yes at step 6,
    otherwise by the owner (see *Signing*). Once the release is published, check
    its title (see *Release notes*).
-8. **Tick first runs.** If `docs/open-items.md` has a *First runs* section, tick
-   every sub-item this release (or the push before it) proved, with the run id,
+8. **Tick first runs.** If `docs/open-items.md` has a *First runs* section, or
+   an entry that reopens at a push to `main` or at a Release run, tick every
+   sub-item this release (or the push before it) proved, with the run id,
    and move the item to `closed-items.md` once all are ticked. Commit as `docs:`.
 
 ## Checking the packaging without burning a version

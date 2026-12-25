@@ -9,7 +9,7 @@ Tauri permissions · Several windows · One CDP call at a time · `state.themes`
 documents · A page that may hang · Timing a render · Keyboard scrolling · Focus
 checks · `#content` on the empty screen.
 
-Windows notes for `SKILL.md` in this folder; its *Last walked* line is their
+Windows notes for `SKILL.md` in this folder; its *Stamped* line is their
 stamp too. The page-level ones (JSON documents, keyboard scrolling, `#content`,
 `state.themes`, timing a render, one call at a time) apply on Linux and macOS
 too. *Real OS keystrokes* and the NSIS rule are in `SKILL.md`.

@@ -26,6 +26,10 @@ what the release adds.
 
 ## The rehearsal
 
+Make the throwaway worktree under `.claude/worktrees/` or `<temp>/claude/`:
+the owner's worktree hook denies `git worktree add` anywhere else (read on
+the PC 2026-12-22).
+
 1. Run the rebase in the throwaway worktree as
    `git -c rerere.enabled=false rebase …`. Where rerere is on, the rebase
    still stops at a conflict, but the file already holds the resolution an
